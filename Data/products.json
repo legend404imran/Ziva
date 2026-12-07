@@ -16,11 +16,13 @@
    ],
    "variants": [
     {
-     "name": "Champagne Gold",
+     "name": "Black",
      "hex": "#D9BD8A",
      "images": [
-      "assets/products/ZJ-E01-gold-1.jpg",
-      "assets/products/ZJ-E01-gold-2.jpg"
+    "assets/products/ZJ-E01-black-1.jpg",
+    "assets/products/ZJ-E01-black-2.jpg",
+    "assets/products/ZJ-E01-black-3.jpg",
+    "assets/products/ZJ-E01-black-4.jpg"
      ]
     },
     {
