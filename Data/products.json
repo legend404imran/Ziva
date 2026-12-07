@@ -12,15 +12,17 @@
     "Assets/Products/ZJ-E01-black-1.jpg"
    ],
    "variants": [
-    {
-     "name": "Black",
-     "hex": "#D9BD8A",
-     "images": [
-    "Assets/Products/ZJ-E01-black-1.jpg",
-    "Assets/Products/ZJ-E01-black-2.jpg",
-    "Assets/products/ZJ-E01-black-3.jpg",
-    "Assets/Products/ZJ-E01-black-4.jpg"
-     ]
+  {
+    "name": "Black",
+    "hex": "#000000",
+    "images": [
+      "Assets/Products/ZJ-E01-black-1.jpg",
+      "Assets/Products/ZJ-E01-black-2.jpg",
+      "Assets/Products/ZJ-E01-black-3.jpg",
+      "Assets/Products/ZJ-E01-black-4.jpg"
+    ]
+  }
+],
    "material": "Gold-plated alloy, faux pearl",
    "colour": "Champagne Gold",
    "care": "Keep away from water, perfume and moisture. Store in the pouch provided.",
