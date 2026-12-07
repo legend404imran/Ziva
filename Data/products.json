@@ -9,7 +9,10 @@
    "mrp": 599,
    "price": 149,
    "images": [
-    "Assets/Products/ZJ-E01-black-1.jpg"
+    "Assets/Products/ZJ-E01-black-1.jpg",
+    "Assets/Products/ZJ-E01-black-2.jpg",
+    "Assets/Products/ZJ-E01-black-3.jpg",
+    "Assets/Products/ZJ-E01-black-4.jpg"
    ],
    "variants": [
   {
