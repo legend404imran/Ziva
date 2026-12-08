@@ -62,7 +62,15 @@ const R=()=>{const[a,b]=(location.hash.slice(1)||'/').split('?');return{p:a.spli
 const zoom=s=>{const z=document.createElement('div');z.id='zm';z.innerHTML=`<button aria-label="Close">✕</button><img src="${esc(s)}" alt="">`;z.onclick=e=>{const i=e.target;if(i.tagName==='IMG'){i.classList.toggle('z');i.style.transformOrigin=`${i.width?e.offsetX/i.width*100:50}% ${i.height?e.offsetY/i.height*100:50}%`}else z.remove()};document.body.append(z)};
 const pg=r=>{const k=r.p[1]||document.body.dataset.page,g=PG[k];if(!g)return nf();document.title=`${g.title} — Zayumi Jewels`;
  $('#app').innerHTML=`<article class="wrap narrow pgx"><h1 class="ttl">${esc(g.title)}</h1>${g.body.map(t=>`<p>${esc(t)}</p>`).join('')}${k==='contact'?`<p style="margin-top:22px"><a class="btn" target="_blank" rel="noopener" href="${wa('Hi Zayumi Jewels, I need some help.')}">Chat on WhatsApp</a></p><p>Email: <a href="mailto:${esc(C.email)}"><u>${esc(C.email)}</u></a></p><p><a href="${esc(C.instagram)}" target="_blank" rel="noopener"><u>Instagram</u></a> · <a href="${esc(C.youtube)}" target="_blank" rel="noopener"><u>YouTube</u></a></p>`:''}</article>`};
-const V={home,shop,p:prod,wishlist:wishV,cart:cartV,checkout:chk,page:pg};
+const chkp=async()=>{$('#app').innerHTML='<div class="wrap narrow"><h1 class="ttl">Photo check</h1><p class="mu" id="ck">Checking…</p></div>';
+ const paths=[...new Set(P.flatMap(p=>[...(p.images||[]),...(p.variants||[]).flatMap(v=>v.images||[])]))];
+ const rows=await Promise.all(paths.map(async s=>{for(const u of [s,...cs(s)]){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const b=await r.blob(),mb=(b.size/1048576).toFixed(2),d=await createImageBitmap(b).catch(()=>null);
+  if(!d)return[s,0,`File mili par khul nahi rahi (kharab ya galat format: ${r.headers.get('content-type')||'?'}, ${mb} MB). Photo ko JPG mein dobara save karke upload karo.`];
+  const w=b.size>1.5e6||d.width>3000;return[s,w?1:2,`${u!==s?`Path ka case galat: JSON mein "${u}" likho. `:''}${d.width}×${d.height}, ${mb} MB${w?' — bhari hai, chhota karo (~1000px, 500KB se kam)':''}`]}catch{}}
+  return[s,0,'Nahi mili (404). Naam, folder aur .jpg exactly check karo.']}));
+ const bad=rows.filter(r=>r[1]===0).length;
+ $('#ck').outerHTML=`<p><b>${rows.length-bad}/${rows.length}</b> photos theek hain.</p>`+rows.map(([s,k,m])=>`<p style="margin:10px 0;word-break:break-all">${['❌','⚠️','✅'][k]} <b>${esc(s)}</b><br><span class="mu">${esc(m)}</span></p>`).join('')};
+const V={home,shop,p:prod,wishlist:wishV,cart:cartV,checkout:chk,page:pg,check:chkp};
 const render=()=>{const r=R(),k=r.p[0]||(!location.hash&&document.body.dataset.page?'page':'home');document.title='Zayumi Jewels — Elegance in Every Detail';const o=$('#ld');if(o)o.remove();(V[k]||nf)(r);
  $$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===(k==='p'?'shop':k)));scrollTo(0,0);const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';reveal();dr(false)};
 document.addEventListener('click',e=>{const g=e.target.closest('.gal img');if(g)return zoom(g.src);const t=e.target.closest('[data-w],[data-add],[data-c],[data-x],#ov,#drawer a');if(!t)return;
