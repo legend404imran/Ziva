@@ -28,7 +28,7 @@ const reveal=()=>$$('.reveal:not(.in)').forEach(e=>io?io.observe(e):e.classList.
 const add=(id,v='',q=1)=>{const p=pid(id);if(!p||oos(p))return;const l=cart.find(x=>x.id===id&&x.v===v),cur=l?l.q:0,nq=Math.min(cur+q,p.stock);if(nq===cur){toast(`Only ${p.stock} available`);return}
  if(l)l.q=nq;else cart.push({id,v,q:nq});sync();
  $('#drawer').innerHTML=`<h3>Added to your cart</h3><div class="ln">${img(pimg(p,v)[0],p.name,p.images[0])}<div><b>${esc(p.name)}</b><br><small>${esc(v)}</small><br>Qty ${nq}</div><b>${money(p.price*nq)}</b></div><a class="btn" href="#/cart">View Cart</a><button class="btn o" data-x>Continue Shopping</button>`;dr(true);toast('Added to cart')};
-const chg=(id,v,d)=>{const i=cart.findIndex(l=>l.id===id&&l.v===v);if(i<0)return;const q=cart[i].q+d;if(d===0||q<1){cart.splice(i,1);toast('Removed from cart')}else cart[i].q=Math.min(q,pid(id).stock);sync();cartV()};
+const chg=(id,v,d)=>{const i=cart.findIndex(l=>l.id===id&&l.v===v);if(i<0)return;const q=cart[i].q+d;if(d===0||q<1){ask(id,v);return}cart[i].q=Math.min(q,pid(id).stock);sync();cartV()};
 const tw=id=>{const i=wish.indexOf(id);i<0?wish.push(id):wish.splice(i,1);sync();toast(i<0?'Saved to wishlist':'Removed from wishlist');$$('[data-w]').filter(b=>b.dataset.w===id).forEach(b=>b.classList.toggle('on',i<0));if(R().p[0]==='wishlist')wishV()};
 const card=(p,w)=>`<article class="card reveal"><a class="im" href="#/p/${encodeURIComponent(p.id)}">${img(p.images[0],p.name)}${p.badge?`<span class="bd">${esc(p.badge)}</span>`:''}</a><button class="hrt ${wish.includes(p.id)?'on':''}" data-w="${esc(p.id)}" aria-label="Toggle wishlist">${HEART}</button><div class="ci"><h3><a href="#/p/${encodeURIComponent(p.id)}">${esc(p.name)}</a></h3><p class="pr"><b>${money(p.price)}</b>${pct(p)?` <s>${money(p.mrp)}</s> <em>${pct(p)}% off</em>`:''}</p><p class="st ${sCls(p)}">${sTxt(p)}</p>${w?(oos(p)?`<a class="btn s" target="_blank" rel="noopener" href="${nm(p)}">Notify Me</a>`:`<button class="btn s" data-add="${esc(p.id)}">Add to Cart</button>`):''}</div></article>`;
 const cards=(l,w)=>l.map(p=>card(p,w)).join('');
@@ -59,7 +59,16 @@ const send=()=>{const c=calc(),L=lines(),id='ZJ-'+Date.now().toString(36).toUppe
  const u=wa(m);window.open(u,'_blank','noopener');cart=[];sync();
  $('#app').innerHTML=`<div class="wrap narrow empty"><h1 class="ttl">Almost done</h1><p>Your order <b>${id}</b> is ready. Send the message in WhatsApp to place it.</p><p style="margin:18px 0"><a class="btn" href="${u}" target="_blank" rel="noopener">Open WhatsApp Again</a></p><a href="#/shop">Continue shopping</a></div>`};
 const R=()=>{const[a,b]=(location.hash.slice(1)||'/').split('?');return{p:a.split('/').filter(Boolean).map(decodeURIComponent),q:Object.fromEntries(new URLSearchParams(b||''))}};
-const zoom=s=>{const z=document.createElement('div');z.id='zm';z.innerHTML=`<button aria-label="Close">✕</button><img src="${esc(s)}" alt="">`;z.onclick=e=>{const i=e.target;if(i.tagName==='IMG'){i.classList.toggle('z');i.style.transformOrigin=`${i.width?e.offsetX/i.width*100:50}% ${i.height?e.offsetY/i.height*100:50}%`}else z.remove()};document.body.append(z)};
+let LY=null;
+const layer=el=>{if(LY){LY.remove();LY=null}LY=el;document.body.append(el);history.pushState({ly:1},'')};
+const closeLayer=()=>{if(!LY)return;LY.remove();LY=null;if(history.state&&history.state.ly)history.back()};
+addEventListener('popstate',()=>{if(LY){LY.remove();LY=null}});
+const ask=(id,v)=>{const p=pid(id);if(!p)return;const d=document.createElement('div');d.id='cm';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(42,36,29,.5);display:grid;place-items:center;padding:20px';
+ d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Remove from cart" style="background:var(--iv);border-radius:var(--r);padding:22px;width:min(92vw,360px);display:grid;gap:10px"><h3 style="font-size:22px">${esc(p.name)}</h3><p class="mu" style="font-size:14px">Remove this item from your cart, or move it to your wishlist?</p><button class="btn" data-ra="rm">Remove</button><button class="btn o" data-ra="wl">Move to Wishlist</button><button class="btn o" data-ra="x">Cancel</button></div>`;
+ d.onclick=e=>{const a=e.target.closest('[data-ra]'),k=a?a.dataset.ra:e.target===d?'x':'';if(!k)return;
+  if(k!=='x'){const i=cart.findIndex(l=>l.id===id&&l.v===v);if(i>=0)cart.splice(i,1);if(k==='wl'&&!wish.includes(id))wish.push(id);sync();toast(k==='wl'?'Moved to wishlist':'Removed from cart')}
+  closeLayer();if(k!=='x')cartV()};layer(d)};
+const zoom=s=>{const z=document.createElement('div');z.id='zm';z.innerHTML=`<button aria-label="Close">✕</button><img src="${esc(s)}" alt="">`;z.onclick=e=>{const i=e.target;if(i.tagName==='IMG'){i.classList.toggle('z');i.style.transformOrigin=`${i.width?e.offsetX/i.width*100:50}% ${i.height?e.offsetY/i.height*100:50}%`}else closeLayer()};layer(z)};
 const pg=r=>{const k=r.p[1]||document.body.dataset.page,g=PG[k];if(!g)return nf();document.title=`${g.title} — Zayumi Jewels`;
  $('#app').innerHTML=`<article class="wrap narrow pgx"><h1 class="ttl">${esc(g.title)}</h1>${g.body.map(t=>`<p>${esc(t)}</p>`).join('')}${k==='contact'?`<p style="margin-top:22px"><a class="btn" target="_blank" rel="noopener" href="${wa('Hi Zayumi Jewels, I need some help.')}">Chat on WhatsApp</a></p><p>Email: <a href="mailto:${esc(C.email)}"><u>${esc(C.email)}</u></a></p><p><a href="${esc(C.instagram)}" target="_blank" rel="noopener"><u>Instagram</u></a> · <a href="${esc(C.youtube)}" target="_blank" rel="noopener"><u>YouTube</u></a></p>`:''}</article>`};
 const chkp=async()=>{$('#app').innerHTML='<div class="wrap narrow"><h1 class="ttl">Photo check</h1><p class="mu" id="ck">Checking…</p></div>';
@@ -71,14 +80,14 @@ const chkp=async()=>{$('#app').innerHTML='<div class="wrap narrow"><h1 class="tt
  const bad=rows.filter(r=>r[1]===0).length;
  $('#ck').outerHTML=`<p><b>${rows.length-bad}/${rows.length}</b> photos theek hain.</p>`+rows.map(([s,k,m])=>`<p style="margin:10px 0;word-break:break-all">${['❌','⚠️','✅'][k]} <b>${esc(s)}</b><br><span class="mu">${esc(m)}</span></p>`).join('')};
 const V={home,shop,p:prod,wishlist:wishV,cart:cartV,checkout:chk,page:pg,check:chkp};
-const render=()=>{const r=R(),k=r.p[0]||(!location.hash&&document.body.dataset.page?'page':'home');document.title='Zayumi Jewels — Elegance in Every Detail';const o=$('#ld');if(o)o.remove();(V[k]||nf)(r);
+const render=()=>{if(LY){LY.remove();LY=null}const r=R(),k=r.p[0]||(!location.hash&&document.body.dataset.page?'page':'home');document.title='Zayumi Jewels — Elegance in Every Detail';const o=$('#ld');if(o)o.remove();(V[k]||nf)(r);
  $$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===(k==='p'?'shop':k)));scrollTo(0,0);const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';reveal();dr(false)};
 document.addEventListener('click',e=>{const g=e.target.closest('.gal img');if(g)return zoom(g.src);const t=e.target.closest('[data-w],[data-add],[data-c],[data-x],#ov,#drawer a');if(!t)return;
  if(t.dataset.w)return tw(t.dataset.w);
  if(t.dataset.add){const p=pid(t.dataset.add);return add(p.id,v0(p))}
  if(t.dataset.c!==undefined){const[k,v]=(t.dataset.k||t.parentElement.dataset.k).split('|');return chg(k,v,+t.dataset.c)}
  dr(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);const z=$('#zm');if(z)z.remove()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLayer()}});
 (async()=>{
  setTimeout(()=>$('#loader').classList.add('x'),800);
  try{const[c,d,g]=await Promise.all(['data/config.json','data/products.json','data/pages.json'].map(u=>fetch(u).then(r=>r.json())));C=c;P=d.products;PG=g}catch{$('#app').innerHTML='<p class="empty">Unable to load the catalogue. Please check your connection and refresh.</p>';return}
