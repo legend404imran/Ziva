@@ -5,7 +5,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'₹'+Number(n).toLocaleString('en-IN');
 const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2A5.4 5.4 0 0112 6a5.4 5.4 0 019.6 5.8C19.5 16.4 12 21 12 21z"/></svg>';
 const PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#EFE3CC"/><path d="M200 190l52 42-52 84-52-84z" fill="none" stroke="#B8925A" stroke-width="4"/></svg>');
-document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;if(t.dataset.fb&&!t.dataset.t){t.dataset.t=1;t.src=t.dataset.fb;return}if(t.dataset.f)return;t.dataset.f=1;if(t.closest('.gal')&&t.parentElement.children.length>1)t.remove();else t.src=PH},true);
+const cs=s=>{const a=s.split('/'),f=a.pop();if(!a.length)return[];const d=a.join('/'),T=a.map(x=>x.charAt(0).toUpperCase()+x.slice(1).toLowerCase()).join('/');return[...new Set([d.toLowerCase()+'/'+f,T+'/'+f,d.toLowerCase()+'/'+f.toLowerCase()])].filter(x=>x!==s)};
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;const d=t.dataset;if(!d.q){d.o=t.getAttribute('src')||'';d.q=JSON.stringify(/^(data:|https?:)/.test(d.o)?[]:cs(d.o))}
+ const q=JSON.parse(d.q);if(q.length){const n=q.shift();d.q=JSON.stringify(q);t.src=n;return}
+ if(d.fb){const f=d.fb;delete d.fb;d.q=JSON.stringify(cs(f));t.src=f;return}
+ if(d.f)return;d.f=1;if(t.closest('.gal')&&t.parentElement.children.length>1)t.remove();else t.src=PH},true);
 let C,P=[],PG={},cart=ls('zayumi_cart',[]),wish=ls('zayumi_wish',[]),fm=ls('zayumi_cust',{}),pay='COD',tt;
 const pid=id=>P.find(p=>p.id===id),oos=p=>p.stock<=0||p.available===false,pct=p=>p.mrp>p.price?Math.round(100-p.price/p.mrp*100):0;
 const sTxt=p=>oos(p)?'Out of Stock':p.stock<=5?`Only ${p.stock} Left`:'In Stock',sCls=p=>oos(p)?'out':p.stock<=5?'low':'';
