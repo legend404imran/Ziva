@@ -9,13 +9,20 @@
    "mrp": 599,
    "price": 149,
    "images": [
+    "assets/products/ZJ-E01-black-1.jpg",
+    "assets/products/ZJ-E01-black-2.jpg",
+    "assets/products/ZJ-E01-black-3.jpg",
+    "assets/products/ZJ-E01-black-4.jpg"
    ],
    "variants": [
   {
     "name": "Black",
     "hex": "#000000",
     "images": [
-      "assets/products/ZJ-E1-black-1.jpg",
+      "assets/products/ZJ-E01-black-1.jpg",
+      "assets/products/ZJ-E01-black-2.jpg",
+      "assets/products/ZJ-E01-black-3.jpg",
+      "assets/products/ZJ-E01-black-4.jpg"
     ]
   }
 ],
@@ -23,7 +30,7 @@
    "colour": "Black",
    "care": "Keep away from water, perfume and moisture. Store in the pouch provided.",
    "sku": "ZJE01-STD",
-   "stock": 10,
+   "stock": 12,
    "available": true,
    "badge": "New",
    "newArrival": true,
