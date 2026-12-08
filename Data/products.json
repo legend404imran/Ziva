@@ -9,20 +9,20 @@
    "mrp": 599,
    "price": 149,
    "images": [
-    "assets/products/ZJ-E1-black-1.jpg",
-    "assets/products/ZJ-E1-black-2.jpg",
-    "assets/products/ZJ-E1-black-3.jpg",
-    "assets/products/ZJ-E1-black-4.jpg"
+    "assets/products/ZJ-E01-black-1.jpg",
+    "assets/products/ZJ-E01-black-2.jpg",
+    "assets/products/ZJ-E01-black-3.jpg",
+    "assets/products/ZJ-E01-black-4.jpg"
    ],
    "variants": [
   {
     "name": "Black",
     "hex": "#000000",
     "images": [
-      "assets/products/ZJ-E1-black-1.jpg",
-      "assets/products/ZJ-E1-black-2.jpg",
-      "assets/products/ZJ-E1-black-3.jpg",
-      "assets/products/ZJ-E1-black-4.jpg"
+      "assets/products/ZJ-E01-black-1.jpg",
+      "assets/products/ZJ-E01-black-2.jpg",
+      "assets/products/ZJ-E01-black-3.jpg",
+      "assets/products/ZJ-E01-black-4.jpg"
     ]
   }
 ],
