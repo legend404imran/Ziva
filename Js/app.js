@@ -91,7 +91,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
 (async()=>{
  setTimeout(()=>$('#loader').classList.add('x'),800);
  try{const[c,d,g]=await Promise.all(['data/config.json','data/products.json','data/pages.json'].map(u=>fetch(u).then(r=>r.json())));C=c;P=d.products;PG=g}catch{$('#app').innerHTML='<p class="empty">Unable to load the catalogue. Please check your connection and refresh.</p>';return}
- cart=cart.filter(l=>pid(l.id)&&!oos(pid(l.id))).map(l=>({...l,q:Math.min(l.q,pid(l.id).stock)}));
+ cart=cart.filter(l=>pid(l.id)&&!oos(pid(l.id))).map(l=>({...l,q:Math.min(l.q,pid(l.id).stock)}));wish=wish.filter(id=>pid(id));
  $('#soc').innerHTML=`<a href="${esc(C.instagram)}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a><a href="${esc(C.youtube)}" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg></a>`;
  sync();render();addEventListener('hashchange',render);
  let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
