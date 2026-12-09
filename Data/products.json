@@ -1,49 +1,38 @@
 {
- "_doc": "Edit this list by hand. Per product: id (unique, no spaces), name, category (a new category = just use a new name), description, mrp (original price), price (selling price; discount % is calculated), images[] (first = card image), variants[{name,hex,images[]}] (optional, variant-specific photos), material, colour, care, sku, stock (<=5 shows 'Only N Left', 0 = Out of Stock + Notify Me), available (false forces Out of Stock), badge (text or empty), newArrival/bestSeller/trending/sale (true/false).",
+ "_doc": "Edit this list by hand. Per product: id (unique, no spaces), name, category (a new category = just use a new name), description, mrp (original price), price (selling price; discount % is calculated), images[] (first = cover photo), variants[{name,hex,images[]}] (optional extra colours with their own photos; leave [] if the product has one colour), material, colour, care, sku, stock (<=5 shows 'Only N Left', 0 = Out of Stock + Notify Me), available (false forces Out of Stock), badge (text or empty), newArrival/bestSeller/trending/sale (true/false).",
  "products": [
   {
-   "id": "ZJ-E01",
-   "name": "Elegant Black Oxidised Jhumka Earrings",
+   "id": "ZJ-E1",
+   "name": "Black Oxidised Bead-Drop Jhumka Earrings",
    "category": "Earrings",
-   "description": "Add a bold traditional touch to your jewellery collection with these stunning black oxidised jhumka earrings. Featuring detailed circular stud tops, intricate ethnic patterns and classic dome-shaped jhumkas, they are finished with multiple black bead drops for a graceful look. Perfect for festive occasions, weddings, parties and everyday ethnic styling. Pair them with sarees, kurtis, salwar suits or Indo-western outfits for a stylish traditional appearance.",
-   "mrp": 599,
-   "price": 149,
+   "description": "Traditional black oxidised jhumkas with a detailed round stud top, a classic dome-shaped drop and a cluster of tiny black bead tassels. A statement ethnic pair that pairs well with sarees, kurtis and Indo-western outfits for festive, wedding or everyday wear.",
+   "mrp": 399,
+   "price": 199,
    "images": [
     "assets/products/ZJ-E1-black-1.jpg",
     "assets/products/ZJ-E1-black-2.jpg",
     "assets/products/ZJ-E1-black-3.jpg",
     "assets/products/ZJ-E1-black-4.jpg"
    ],
-   "variants": [
-  {
-    "name": "Black",
-    "hex": "#000000",
-    "images": [
-      "assets/products/ZJ-E1-black-1.jpg",
-      "assets/products/ZJ-E1-black-2.jpg",
-      "assets/products/ZJ-E1-black-3.jpg",
-      "assets/products/ZJ-E1-black-4.jpg"
-    ]
-  }
-],
-   "material": "These earrings are crafted from oxidised metal.",
+   "variants": [],
+   "material": "Oxidised metal with black bead drops",
    "colour": "Black",
-   "care": "To maintain their lustre, avoid contact with water, perfumes, and chemicals. Store in a dry, airtight container when not in use.",
-   "sku": "ZJE01-STD",
-   "stock": 2,
+   "care": "Keep away from water, perfume and chemicals. Store dry in a soft cloth or airtight box to prevent tarnish.",
+   "sku": "ZJ-E1-BLK",
+   "stock": 20,
    "available": true,
-   "badge": "New",
-   "newArrival": true,
-   "bestSeller": false,
+   "badge": "Best Seller",
+   "newArrival": false,
+   "bestSeller": true,
    "trending": true,
    "sale": false
   },
   {
-   "id": "ZJ-N01",
-   "name": "Golden Necklace with Intricate Round Pendant",
-   "category": "Necklace Sets",
-   "description": "Discover the charm of our golden necklace with intricate round pendant, a perfect blend of elegance and detailed craftsmanship that enhances any outfit.",
-   "mrp": 1499,
+   "id": "ZJ-E2",
+   "name": "Golden Round Pendant Necklace",
+   "category": "Necklaces",
+   "description": "A golden-tone necklace with a finely patterned round pendant on a delicate adjustable chain. Very light at about 7 g, it sits comfortably all day and dresses up both casual and festive outfits.",
+   "mrp": 499,
    "price": 249,
    "images": [
     "assets/products/ZJ-E2-black-1.jpg",
@@ -52,80 +41,96 @@
     "assets/products/ZJ-E2-black-4.jpg"
    ],
    "variants": [],
-   "material": "This golden necklace features a high-quality golden finish with an intricate design crafted for durability.",
-   "colour": "Antique Gold",
-   "care": "To maintain its beauty, avoid exposure to moisture and harsh chemicals. Gently wipe with a soft cloth after use.",
-   "sku": "ZJN01-STD",
-   "stock": 7,
-   "available": true,
-   "badge": "Best Seller",
-   "newArrival": false,
-   "bestSeller": true,
-   "trending": false,
-   "sale": true
-  },
-  {
-   "id": "ZJ-R01",
-   "name": "Solitaire Halo Ring",
-   "category": "Rings",
-   "description": "Sparkling cubic zirconia halo, adjustable band.",
-   "mrp": 799,
-   "price": 549,
-   "images": [
-    "assets/products/ZJ-R01-1.jpg",
-    "assets/products/ZJ-R01-2.jpg"
-   ],
-   "variants": [
-    {
-     "name": "Champagne Gold",
-     "hex": "#D9BD8A",
-     "images": [
-      "assets/products/ZJ-R01-gold-1.jpg",
-      "assets/products/ZJ-R01-gold-2.jpg"
-     ]
-    },
-    {
-     "name": "Rose Gold",
-     "hex": "#D9A89A",
-     "images": [
-      "assets/products/ZJ-R01-rose-1.jpg"
-     ]
-    }
-   ],
-   "material": "Brass, cubic zirconia",
+   "material": "Metal chain with golden-tone finish",
    "colour": "Gold",
-   "care": "Keep away from water, perfume and moisture. Store in the pouch provided.",
-   "sku": "ZJR01-STD",
-   "stock": 4,
-   "available": true,
-   "badge": "Sale",
-   "newArrival": false,
-   "bestSeller": false,
-   "trending": true,
-   "sale": true
-  },
-  {
-   "id": "ZJ-B01",
-   "name": "Heritage Kada Bangle Pair",
-   "category": "Bangles",
-   "description": "A pair of textured kada bangles.",
-   "mrp": 1299,
-   "price": 899,
-   "images": [
-    "assets/products/ZJ-B01-1.jpg",
-    "assets/products/ZJ-B01-2.jpg"
-   ],
-   "variants": [],
-   "material": "Gold-plated brass",
-   "colour": "Antique Gold",
-   "care": "Keep away from water, perfume and moisture. Store in the pouch provided.",
-   "sku": "ZJB01-STD",
-   "stock": 9,
+   "care": "Avoid moisture and harsh chemicals. Wipe gently with a soft cloth after wearing.",
+   "sku": "ZJ-E2-GLD",
+   "stock": 20,
    "available": true,
    "badge": "New",
    "newArrival": true,
+   "bestSeller": false,
+   "trending": true,
+   "sale": false
+  },
+  {
+   "id": "ZJ-E3",
+   "name": "Square Stone Adjustable Chain Bracelet",
+   "category": "Bracelets",
+   "description": "A minimalist chain bracelet finished with a square stone charm. The adjustable chain fits most wrists and the light build makes it easy to wear from office to party. A thoughtful gift for birthdays and special occasions.",
+   "mrp": 399,
+   "price": 199,
+   "images": [
+    "assets/products/ZJ-E3-black-1.jpg",
+    "assets/products/ZJ-E3-black-2.jpg",
+    "assets/products/ZJ-E3-black-3.jpg",
+    "assets/products/ZJ-E3-black-4.jpg"
+   ],
+   "variants": [],
+   "material": "Metal chain with square stone charm",
+   "colour": "Black",
+   "care": "Keep away from water, perfume and chemicals. Wipe with a soft dry cloth and store separately.",
+   "sku": "ZJ-E3-BLK",
+   "stock": 20,
+   "available": true,
+   "badge": "Sale",
+   "newArrival": true,
+   "bestSeller": false,
+   "trending": false,
+   "sale": true
+  },
+  {
+   "id": "ZJ-E4",
+   "name": "Dual-Tone Crystal Beaded Stretch Bracelet",
+   "category": "Bracelets",
+   "description": "A stretch bracelet strung with glossy, transparent crystal-style beads in a dual-tone pink and gold mix. The elastic cord slips on easily and fits most wrists. Wear it alone or stack it with other bracelets.",
+   "mrp": 449,
+   "price": 249,
+   "images": [
+    "assets/products/ZJ-E4-pink-1.jpg",
+    "assets/products/ZJ-E4-pink-2.jpg",
+    "assets/products/ZJ-E4-pink-3.jpg",
+    "assets/products/ZJ-E4-pink-4.jpg",
+    "assets/products/ZJ-E4-pink-5.jpg"
+   ],
+   "variants": [],
+   "material": "Glossy crystal-style beads on elastic cord",
+   "colour": "Pink & Gold",
+   "care": "Avoid water and harsh chemicals to keep the beads glossy and the cord strong. Do not over-stretch.",
+   "sku": "ZJ-E4-PNK",
+   "stock": 20,
+   "available": true,
+   "badge": "",
+   "newArrival": false,
    "bestSeller": true,
    "trending": false,
+   "sale": true
+  },
+  {
+   "id": "ZJ-E5",
+   "name": "Colourful Girls Hair Accessories Kit",
+   "category": "Hair Accessories",
+   "description": "A mix-and-match styling kit for girls with colourful hairbands and decorative clips in a playful princess theme. Smooth edges and a light build keep it comfortable. Handy for daily styling, parties, dress-up play and gifting.",
+   "mrp": 299,
+   "price": 149,
+   "images": [
+    "assets/products/ZJ-E5-pink-1.jpg",
+    "assets/products/ZJ-E5-pink-2.jpg",
+    "assets/products/ZJ-E5-pink-3.jpg",
+    "assets/products/ZJ-E5-pink-4.jpg",
+    "assets/products/ZJ-E5-pink-5.jpg"
+   ],
+   "variants": [],
+   "material": "Child-safe plastic",
+   "colour": "Multicolour",
+   "care": "Wipe gently with a damp cloth. Avoid harsh chemicals to keep the colours bright.",
+   "sku": "ZJ-E5-PNK",
+   "stock": 20,
+   "available": true,
+   "badge": "",
+   "newArrival": true,
+   "bestSeller": false,
+   "trending": true,
    "sale": false
   }
  ]
