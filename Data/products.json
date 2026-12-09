@@ -43,11 +43,13 @@
    "name": "Golden Necklace with Intricate Round Pendant",
    "category": "Necklace Sets",
    "description": "Discover the charm of our golden necklace with intricate round pendant, a perfect blend of elegance and detailed craftsmanship that enhances any outfit.",
-   "mrp": 2499,
-   "price": 1799,
+   "mrp": 1499,
+   "price": 249,
    "images": [
-    "assets/products/ZJ-N01-1.jpg",
-    "assets/products/ZJ-N01-2.jpg"
+    "assets/products/ZJ-E2-black-1.jpg",
+    "assets/products/ZJ-E2-black-2.jpg",
+    "assets/products/ZJ-E2-black-3.jpg",
+    "assets/products/ZJ-E2-black-4.jpg"
    ],
    "variants": [],
    "material": "This golden necklace features a high-quality golden finish with an intricate design crafted for durability.",
