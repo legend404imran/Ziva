@@ -111,7 +111,15 @@ document.addEventListener('click',e=>{const g=e.target.closest('.gal img');if(g)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLayer()}if(e.key==='Enter'&&e.target.id==='cpi'){e.preventDefault();cpApply()}});
 (async()=>{
  setTimeout(()=>$('#loader').classList.add('x'),800);
- try{const[c,d,g]=await Promise.all(['data/config.json','data/products.json','data/pages.json'].map(u=>fetch(u).then(r=>r.json())));C=c;P=d.products;PG=g}catch{$('#app').innerHTML='<p class="empty">Unable to load the catalogue. Please check your connection and refresh.</p>';return}
+ const J=async u=>{let r;try{r=await fetch(u,{cache:'no-cache'})}catch{throw new Error(u+' — network error. Check your connection.')}
+  if(!r.ok)throw new Error(`${u} — file not found (HTTP ${r.status}). Check the file name and folder.`);
+  const t=await r.text();try{return JSON.parse(t)}catch(e){const m=/position (\d+)/.exec(e.message),q=m?+m[1]:-1,ln=q>=0?t.slice(0,q).split('\n').length:0;throw new Error(`${u} — invalid JSON${ln?` near line ${ln}: ${t.split('\n')[ln-1].trim().slice(0,70)}`:''}. Check commas and quotes.`)}};
+ try{C=await J('data/config.json');C={freeDelivery:{prepaid:399,cod:599},codCharge:0,deliveryEstimate:'5–7 business days',whatsapp:'',upiId:'',upiQr:'',email:'',instagram:'#',youtube:'#',...C};C.freeDelivery={prepaid:399,cod:599,...C.freeDelivery};
+  const d=await J('data/products.json');if(!d||!Array.isArray(d.products))throw new Error('data/products.json — the "products" list is missing.');
+  const num=x=>{const n=parseFloat(String(x??'').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
+  P=d.products.filter(p=>p&&p.id&&p.name).map(p=>({...p,id:String(p.id),category:p.category||'Others',description:p.description||'',mrp:num(p.mrp),price:num(p.price),stock:num(p.stock),images:Array.isArray(p.images)&&p.images.length?p.images.map(String):[`assets/products/${p.id}-1.jpg`],variants:(Array.isArray(p.variants)?p.variants:[]).filter(v=>v&&v.name),material:p.material||'',colour:p.colour||'',care:p.care||'',sku:p.sku||''}))}
+ catch(e){$('#app').innerHTML=`<div class="wrap empty"><p>Unable to load the catalogue.</p><p class="mu" style="margin:10px 0 16px;word-break:break-word">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Retry</button></div>`;return}
+ try{PG=await J('data/pages.json')}catch{PG={}}
  cart=cart.filter(l=>pid(l.id)&&!oos(pid(l.id))).map(l=>({...l,q:Math.min(l.q,pid(l.id).stock)}));wish=wish.filter(id=>pid(id));try{CP=(await(await fetch('data/coupons.json')).json()).coupons||[]}catch{CP=[]}if(cpn&&!fcp(cpn)){cpn='';sv('zayumi_coupon','')}
  $('#soc').innerHTML=`<a href="${esc(C.instagram)}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a><a href="${esc(C.youtube)}" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg></a>`;
  sync();render();addEventListener('hashchange',render);
