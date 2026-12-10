@@ -1,0 +1,61 @@
+{
+ "_doc": "Edit by hand. Per coupon: code (customers type this; not case-sensitive), title (shown after applying), type ('percent' = % off, 'flat' = fixed rupees off, 'freeship' = free delivery), value (percent or rupees; 0 for freeship), maxDiscount (cap in rupees for percent coupons, 0 = no cap), minOrder (minimum cart subtotal before the coupon, 0 = none), payment ('any', 'COD' or 'UPI'), categories (list of category names it applies to, [] = whole cart), start and expires (YYYY-MM-DD, '' = no limit; expiry day is included), oncePerDevice (true = one use per browser; this is a soft limit, not real fraud protection), active (false switches it off). Note: this file is public, so anyone who opens it can see every code.",
+ "coupons": [
+  {
+   "code": "WELCOME10",
+   "title": "10% off (up to Rs 100)",
+   "type": "percent",
+   "value": 10,
+   "maxDiscount": 100,
+   "minOrder": 299,
+   "payment": "any",
+   "categories": [],
+   "start": "",
+   "expires": "2027-03-31",
+   "oncePerDevice": true,
+   "active": true
+  },
+  {
+   "code": "FLAT50",
+   "title": "Rs 50 off on orders above Rs 499",
+   "type": "flat",
+   "value": 50,
+   "maxDiscount": 0,
+   "minOrder": 499,
+   "payment": "any",
+   "categories": [],
+   "start": "",
+   "expires": "2027-03-31",
+   "oncePerDevice": false,
+   "active": true
+  },
+  {
+   "code": "PREPAID5",
+   "title": "Extra 5% off on UPI prepaid orders",
+   "type": "percent",
+   "value": 5,
+   "maxDiscount": 75,
+   "minOrder": 0,
+   "payment": "UPI",
+   "categories": [],
+   "start": "",
+   "expires": "2027-03-31",
+   "oncePerDevice": false,
+   "active": true
+  },
+  {
+   "code": "FREESHIP",
+   "title": "Free delivery",
+   "type": "freeship",
+   "value": 0,
+   "maxDiscount": 0,
+   "minOrder": 299,
+   "payment": "any",
+   "categories": [],
+   "start": "",
+   "expires": "2027-03-31",
+   "oncePerDevice": false,
+   "active": true
+  }
+ ]
+}
