@@ -1,0 +1,153 @@
+{
+ "_doc": "Edit by hand. categories = order of the groups. Per FAQ: id (unique, letters/numbers/hyphens), category (must match one of the categories), q (question), a (answer), quick (true = also shown as 'Quick answers' on product pages, first 4 are used). In answers: a blank line starts a new paragraph; {prepaid} {cod} {eta} {codcharge} are filled automatically from config.json; [text](link) makes a link (only https://, #/ or something.html links work). No HTML needed.",
+ "categories": [
+  "Orders & Payment",
+  "Shipping & Delivery",
+  "Returns & Refunds",
+  "Products & Care",
+  "Coupons & Offers",
+  "Contact"
+ ],
+ "faqs": [
+  {
+   "id": "how-to-order",
+   "category": "Orders & Payment",
+   "q": "How do I place an order?",
+   "a": "Add your favourite pieces to the cart and tap Checkout. Enter your name, WhatsApp number and delivery address, choose a payment method and review your order. Then tap 'Confirm & Open WhatsApp'. Your order message opens in WhatsApp and you simply send it to us. We confirm the details with you there.",
+   "quick": false
+  },
+  {
+   "id": "guest-checkout",
+   "category": "Orders & Payment",
+   "q": "Do I need to create an account?",
+   "a": "No. We use guest checkout only, so there is nothing to sign up for and no password to remember.",
+   "quick": false
+  },
+  {
+   "id": "payment-methods",
+   "category": "Orders & Payment",
+   "q": "Which payment methods do you accept?",
+   "a": "We accept Cash on Delivery (COD) and UPI prepaid. You choose your payment method at checkout, and the order review shows exactly what you will pay.",
+   "quick": true
+  },
+  {
+   "id": "upi-payment",
+   "category": "Orders & Payment",
+   "q": "How does UPI payment work?",
+   "a": "Select UPI Prepaid at checkout, pay to the UPI ID or QR code shown, then send the payment screenshot to us on WhatsApp along with your order. We verify the payment manually before dispatching, so please keep your screenshot handy. Payments are not verified automatically.",
+   "quick": false
+  },
+  {
+   "id": "cod-charge",
+   "category": "Orders & Payment",
+   "q": "Is there an extra charge for Cash on Delivery?",
+   "a": "Yes. COD orders carry a separate COD charge ({codcharge}), shown in your order review. It is different from delivery charges and is not reduced by coupons. UPI prepaid orders have no COD charge.",
+   "quick": false
+  },
+  {
+   "id": "change-cancel",
+   "category": "Orders & Payment",
+   "q": "Can I change or cancel my order after sending it?",
+   "a": "Message us on WhatsApp as soon as possible with your order ID. Changes or cancellations are possible only before your order is dispatched.",
+   "quick": false
+  },
+  {
+   "id": "deliver-india",
+   "category": "Shipping & Delivery",
+   "q": "Do you deliver all over India?",
+   "a": "Yes, we deliver all across India.",
+   "quick": false
+  },
+  {
+   "id": "delivery-time",
+   "category": "Shipping & Delivery",
+   "q": "How long does delivery take?",
+   "a": "Estimated delivery time is {eta}. Actual timing can vary slightly depending on your location and courier delays.",
+   "quick": true
+  },
+  {
+   "id": "delivery-charges",
+   "category": "Shipping & Delivery",
+   "q": "What are the delivery charges?",
+   "a": "Delivery is free on UPI prepaid orders of {prepaid} or more and on COD orders of {cod} or more. For smaller orders, we confirm the delivery charge with you on WhatsApp before dispatch, so there are no surprises. The order total on the website excludes any delivery charge that is not yet confirmed. Details are in our [Shipping Policy](shipping-policy.html).",
+   "quick": true
+  },
+  {
+   "id": "tracking",
+   "category": "Shipping & Delivery",
+   "q": "How can I track my order?",
+   "a": "After dispatch we share the courier and tracking details with you on WhatsApp whenever they are available.",
+   "quick": false
+  },
+  {
+   "id": "return-policy",
+   "category": "Returns & Refunds",
+   "q": "What is your return policy?",
+   "a": "If your item arrives damaged or incorrect, message us on WhatsApp as soon as possible with clear photos or an unboxing video. Please read our [Return & Refund Policy](return-policy.html) for the full terms.",
+   "quick": true
+  },
+  {
+   "id": "refunds",
+   "category": "Returns & Refunds",
+   "q": "How do refunds work?",
+   "a": "Approved refunds are returned to your original payment method or via UPI. See the [Return & Refund Policy](return-policy.html) for timelines.",
+   "quick": false
+  },
+  {
+   "id": "real-gold",
+   "category": "Products & Care",
+   "q": "Is the jewellery real gold or silver?",
+   "a": "Our pieces are artificial (fashion) jewellery crafted from metal alloys, plated finishes, beads and stones. They are designed to look elegant at an affordable price and are not solid gold or silver.",
+   "quick": false
+  },
+  {
+   "id": "jewellery-care",
+   "category": "Products & Care",
+   "q": "How do I take care of my jewellery?",
+   "a": "Keep your jewellery away from water, perfume, sweat and harsh chemicals. Put it on last and take it off first, wipe it gently with a soft dry cloth, and store each piece separately in a dry pouch or box. Product-specific care tips are listed on every product page.",
+   "quick": false
+  },
+  {
+   "id": "photo-colour",
+   "category": "Products & Care",
+   "q": "Will the product look exactly like the photos?",
+   "a": "We try to show colours as accurately as possible, but slight differences can occur because of lighting and screen settings.",
+   "quick": false
+  },
+  {
+   "id": "stock-notify",
+   "category": "Products & Care",
+   "q": "How do I know if an item is in stock?",
+   "a": "Every product shows its stock status. 'Only N Left' means limited stock. If a piece is out of stock, tap 'Notify Me' to message us and we will let you know when it is back.",
+   "quick": false
+  },
+  {
+   "id": "use-coupon",
+   "category": "Coupons & Offers",
+   "q": "How do I use a coupon code?",
+   "a": "Enter your coupon code in the coupon box on the cart or checkout page and tap Apply. The discount appears in your order review and in your WhatsApp order message.",
+   "quick": false
+  },
+  {
+   "id": "coupon-not-working",
+   "category": "Coupons & Offers",
+   "q": "Why is my coupon not working?",
+   "a": "The coupon box shows the exact reason. Common ones: your cart is below the minimum order value, the coupon has expired, it works only with UPI prepaid or only with COD, it applies only to certain categories, or it was already used on this device.",
+   "quick": false
+  },
+  {
+   "id": "coupon-delivery",
+   "category": "Coupons & Offers",
+   "q": "Does a coupon change the delivery charges?",
+   "a": "The free-delivery limits ({prepaid} for UPI prepaid, {cod} for COD) are checked on your cart total before the coupon discount. Coupons do not reduce the COD charge.",
+   "quick": false
+  },
+  {
+   "id": "contact",
+   "category": "Contact",
+   "q": "How can I contact you?",
+   "a": "Visit our [Contact page](contact.html) to reach us on WhatsApp, email, Instagram or YouTube.",
+   "quick": false
+  }
+ ]
+}
