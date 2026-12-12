@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin = the one admin email AND that email must be verified in Firebase Authentication.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'md901imran@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // Orders: anyone can place one (create rule unchanged), only the admin can read or change them.
+    match /orders/{orderId} {
+      allow create: if request.resource.data.keys().hasOnly(['orderId','createdAt','status','customer','pay','items','subtotal','discount','coupon','codCharge','deliveryFree','deliveryNote','total','source'])
+        && request.resource.data.keys().hasAll(['orderId','createdAt','status','customer','pay','items','total'])
+        && request.resource.data.orderId == orderId
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.pay in ['COD','UPI']
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 30
+        && request.resource.data.customer is map
+        && request.resource.data.customer.keys().hasOnly(['name','phone','addr','pin','land'])
+        && request.resource.data.customer.name is string && request.resource.data.customer.name.size() <= 100
+        && request.resource.data.customer.phone is string && request.resource.data.customer.phone.size() <= 20
+        && request.resource.data.customer.addr is string && request.resource.data.customer.addr.size() <= 400
+        && request.resource.data.customer.pin is string && request.resource.data.customer.pin.size() <= 10
+        && request.resource.data.customer.land is string && request.resource.data.customer.land.size() <= 150
+        && request.resource.data.total is number && request.resource.data.total >= 0 && request.resource.data.total <= 1000000;
+
+      allow read: if isAdmin();
+
+      // NEW: the admin browser may only change these fields. Customer data, items, prices, totals and
+      // the `payment` map (written only by the payment backend through the Admin SDK) are read-only here.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','invoiceNo','adminNote','updatedAt'])
+        && request.resource.data.status in ['new','confirmed','packed','shipped','delivered','invoiced','cancelled']
+        && (!('adminNote' in request.resource.data) || (request.resource.data.adminNote is string && request.resource.data.adminNote.size() <= 500));
+
+      // NEW: orders are never deleted from the browser (history would be orphaned).
+      allow delete: if false;
+
+      // NEW: append-only history. Create only, server timestamp, author must be the logged-in admin.
+      match /history/{eventId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin()
+          && request.resource.data.keys().hasOnly(['at','by','type','from','to','note'])
+          && request.resource.data.keys().hasAll(['at','by','type'])
+          && request.resource.data.at == request.time
+          && request.resource.data.by == request.auth.token.email
+          && request.resource.data.type in ['status','note']
+          && request.resource.data.get('from', '') is string
+          && request.resource.data.get('to', '') is string
+          && request.resource.data.get('note', '') is string
+          && request.resource.data.get('note', '').size() <= 500
+          && exists(/databases/$(database)/documents/orders/$(orderId));
+        allow update, delete: if false;
+      }
+    }
+
+    // Invoices: admin only (unchanged apart from the email_verified check inside isAdmin()).
+    match /invoices/{invoiceNo} {
+      allow read, write: if isAdmin();
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
