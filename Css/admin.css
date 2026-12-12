@@ -1,0 +1,30 @@
+/* Admin-only styles (Phase 1 modules). Loaded lazily by js/admin/common.js. Every selector starts with
+   .zadm (or is a .z* class used inside it), so nothing here can affect the storefront. Colours reuse the
+   CSS variables from style.css. */
+.zadm{max-width:760px;margin:0 auto}
+.zadm .zf{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-bottom:10px}
+.zadm .zf input,.zadm .zf select,.zadm .fm select,.zadm .fm input{padding:11px 12px;border:1px solid var(--ln);border-radius:10px;background:#fff;width:100%;font:inherit;min-width:0}
+.zadm .zf input[type=search]{grid-column:1/-1}
+.zadm .zf label{display:grid;gap:3px;font-size:12px;color:var(--mu)}
+.zadm .bg.g{background:#e3f1e6;color:#2f6b3c;border-color:#bcd9c3}
+.zadm .bg.x{background:#f6dede;color:#9b2c2c}
+.zadm .ir{text-decoration:none;color:inherit;align-items:flex-start}
+.zadm .ir .r{flex-shrink:0}
+.zadm .inv{margin-bottom:14px}
+.zadm .inv h3{margin-top:0}
+.zadm .zt{overflow-x:auto}
+.zadm .tot{display:flex;justify-content:space-between;gap:10px;margin:6px 0;font-size:14px}
+.zadm .zw{border-color:#e6c27a;background:#fffaf0}
+.zadm .zw ul{margin:6px 0 6px 18px;padding:0;font-size:13px}
+.zadm .zg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:8px}
+.zadm .zk{background:var(--bg);border-radius:var(--r);padding:12px 10px;text-align:center;min-width:0}
+.zadm .zk b{display:block;font:600 24px var(--sf);color:var(--tx);word-break:break-word}
+.zadm .zk span{display:block;font-size:12px;color:var(--tx)}
+.zadm .zk i{display:block;font-style:normal;font-size:11px;color:var(--mu);margin-top:2px}
+.zadm .zb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:150px;margin:8px 0}
+.zadm .zb div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mu)}
+.zadm .zb span{display:block;width:100%;background:var(--gd);border-radius:6px 6px 0 0;min-height:2px}
+.zadm .zb b{color:var(--tx);font-weight:500}.zadm .zb i{font-style:normal}
+.zadm .ok{color:#2f6b3c;font-size:13px}
+.zadm [hidden]{display:none!important}
+@media(min-width:640px){.zadm .zg{grid-template-columns:repeat(4,1fr)}.zadm .zf{grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr}.zadm .zf input[type=search]{grid-column:1/-1}}
