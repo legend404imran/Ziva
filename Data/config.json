@@ -7,12 +7,14 @@
  "youtube": "https://youtube.com/@zayumi_jewels?si=wQderllwRY0P0HT6",
  "upiId": "9019123302@fam",
  "upiQr": "assets/icons/upi-qr.png",
- "codCharge": 0,
- "_codChargeNote": "PLACEHOLDER 0: set your real COD charge in rupees. Applied to every COD order.",
+ "codCharge": 99,
+ "_codChargeNote": "COD booking charge in rupees. Customer pays this online before the order is placed; the rest is paid on delivery. Server reads this same value. Do not set 0 (COD is switched off when it is 0).",
  "freeDelivery": {
   "prepaid": 399,
   "cod": 599
  },
  "deliveryEstimate": "5–7 business days",
- "invoicePrefix": "ZAYUMI"
+ "invoicePrefix": "ZAYUMI",
+ "payApi": "https://fampay-api-three.vercel.app",
+ "_payApiNote": "Address of the Zayumi payment server (Vercel). Not a secret."
 }
