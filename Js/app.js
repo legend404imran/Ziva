@@ -10,7 +10,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')retu
  const q=JSON.parse(d.q);if(q.length){const n=q.shift();d.q=JSON.stringify(q);t.src=n;return}
  if(d.fb){const f=d.fb;delete d.fb;d.q=JSON.stringify(cs(f));t.src=f;return}
  if(d.f)return;d.f=1;if(t.closest('.gal')&&t.parentElement.children.length>1)t.remove();else t.src=PH},true);
-let C,P=[],PG={},cart=ls('zayumi_cart',[]),wish=ls('zayumi_wish',[]),fm=ls('zayumi_cust',{}),pay='COD',tt;
+let C,P=[],PG={},cart=ls('zayumi_cart',[]),wish=ls('zayumi_wish',[]),fm=ls('zayumi_cust',{}),pay='COD',tt,CU=null;
 const pid=id=>P.find(p=>p.id===id),oos=p=>p.stock<=0||p.available===false,pct=p=>p.mrp>p.price?Math.round(100-p.price/p.mrp*100):0;
 const sTxt=p=>oos(p)?'Out of Stock':p.stock<=5?`Only ${p.stock} Left`:'In Stock',sCls=p=>oos(p)?'out':p.stock<=5?'low':'';
 const pimg=(p,v)=>{const x=(p.variants||[]).find(z=>z.name===v);return x&&x.images&&x.images.length?x.images:p.images};
@@ -153,9 +153,21 @@ const faqV=r=>{const qp=(r&&r.q)||{},cs=FC.length?FC:[...new Set(FQ.map(f=>f.cat
   if(s)$$('#fql details').forEach(d=>d.open=true);$$('#fqc button').forEach(b=>b.classList.toggle('on',b.dataset.fc===cat))};
  $('#fqi').addEventListener('input',draw);$('#fqc').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.fc;draw()}};draw();
  if(qp.id){const el=$('#faq-'+String(qp.id).replace(/[^\w-]/g,''));if(el){el.open=true;setTimeout(()=>el.scrollIntoView({block:'center'}),100)}}};
-const V={home,shop,p:prod,wishlist:wishV,cart:cartV,checkout:chk,pay:payV,page:pg,check:chkp,faq:faqV};
+/* ===== Zayumi customer account (Phase 2) ===== */
+const accNav=()=>{$$('[data-r="account"]').forEach(a=>a.textContent=CU?'My Account':'Login')};
+const accBox=()=>{$('#app').innerHTML='<div class="wrap narrow" id="acc"></div>';return $('#acc')};
+const loginV=async()=>{document.title='Log in — Zayumi Jewels';const m=await import('./account-ui.js');
+ m.renderLogin(accBox(),{onSuccess:u=>{CU=u;accNav();location.hash='#/account'},onGoToRegister:()=>location.hash='#/register',onGoToForgot:()=>location.hash='#/forgot'})};
+const registerV=async()=>{document.title='Create account — Zayumi Jewels';const m=await import('./account-ui.js');
+ m.renderRegister(accBox(),{onSuccess:u=>{CU=u;accNav();setTimeout(()=>{if(R().p[0]==='register')location.hash='#/account'},1200)},onGoToLogin:()=>location.hash='#/login'})};
+const forgotV=async()=>{document.title='Reset password — Zayumi Jewels';const m=await import('./account-ui.js');
+ m.renderForgotPassword(accBox(),{onGoToLogin:()=>location.hash='#/login'})};
+const accountV=async()=>{document.title='My Account — Zayumi Jewels';const m=await import('./account-ui.js'),user=await m.getCurrentCustomer();const box=accBox();
+ if(user)m.renderAccountHome(box,user,{onLoggedOut:()=>{CU=null;accNav();location.hash='#/'}});
+ else m.renderLogin(box,{onSuccess:u=>{CU=u;accNav();location.hash='#/account'},onGoToRegister:()=>location.hash='#/register',onGoToForgot:()=>location.hash='#/forgot'})};
+const V={home,shop,p:prod,wishlist:wishV,cart:cartV,checkout:chk,pay:payV,page:pg,check:chkp,faq:faqV,login:loginV,register:registerV,forgot:forgotV,account:accountV};
 const render=()=>{stopPoll();if(LY){LY.remove();LY=null}const r=R(),k=r.p[0]||(!location.hash&&document.body.dataset.page?'page':'home');document.title='Zayumi Jewels — Elegance in Every Detail';const o=$('#ld');if(o)o.remove();(V[k]||nf)(r);
- $$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===(k==='p'?'shop':k)));scrollTo(0,0);const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';reveal();dr(false)};
+ $$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===(k==='p'?'shop':['login','register','forgot'].includes(k)?'account':k)));scrollTo(0,0);const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';reveal();dr(false)};
 document.addEventListener('click',e=>{const g=e.target.closest('.gal img');if(g)return zoom(g.src);const t=e.target.closest('[data-w],[data-add],[data-c],[data-x],[data-cp],#ov,#drawer a');if(!t)return;
  if(t.dataset.cp)return t.dataset.cp==='rm'?cpRm():cpApply();
  if(t.dataset.w)return tw(t.dataset.w);
@@ -180,6 +192,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
  cart=cart.filter(l=>pid(l.id)&&!oos(pid(l.id))).map(l=>({...l,q:Math.min(l.q,pid(l.id).stock)}));wish=wish.filter(id=>pid(id));try{CP=(await(await fetch('data/coupons.json')).json()).coupons||[]}catch{CP=[]}if(cpn&&!fcp(cpn)){cpn='';sv('zayumi_coupon','')}flushPend();
  $('#soc').innerHTML=`<a href="${esc(C.instagram)}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a><a href="${esc(C.youtube)}" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg></a>`;
  sync();render();addEventListener('hashchange',render);
+ import('./account-ui.js').then(m=>m.bootAccountSession(u=>{CU=u;accNav()})).catch(()=>{});
  let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
  $('#inst').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('#inst').hidden=true};
  if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});

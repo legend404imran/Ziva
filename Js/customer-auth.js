@@ -1,0 +1,175 @@
+// js/customer-auth.js
+// Phase 1 — Customer registration / login / logout / verification / reset.
+// NEW FILE. Does not modify js/app.js, js/admin.js, js/firebase.js or
+// firestore.rules (rules are a separate file, reviewed/published by you).
+//
+// Verified against the REAL js/firebase.js:
+//   fire()  -> Promise<{ ...firebase-firestore.js exports, db }>
+//   authx() -> Promise<{ ...firebase-auth.js exports, auth }>
+// i.e. both helpers already hand back every named SDK function (doc,
+// setDoc, getDoc, serverTimestamp, createUserWithEmailAndPassword,
+// signInWithEmailAndPassword, signOut, sendEmailVerification,
+// sendPasswordResetEmail, onAuthStateChanged, updateProfile, ...) alongside
+// the ready-to-use `db`/`auth` instance. No separate SDK import needed here.
+
+import { authx, fire } from './firebase.js';
+
+// ---- Errors: map raw Firebase codes to short, customer-facing English ----
+function friendlyError(err) {
+  const code = (err && err.code) || '';
+  const MAP = {
+    'auth/email-already-in-use': 'An account with this email already exists. Try logging in instead.',
+    'auth/invalid-email': 'Please enter a valid email address.',
+    'auth/weak-password': 'Password should be at least 6 characters.',
+    'auth/user-not-found': 'No account found with this email.',
+    'auth/wrong-password': 'Incorrect password. Please try again.',
+    'auth/invalid-credential': 'Incorrect email or password.',
+    'auth/too-many-requests': 'Too many attempts. Please wait a bit and try again.',
+    'auth/network-request-failed': 'Network error. Please check your connection and try again.'
+  };
+  return MAP[code] || (err && err.message) || 'Something went wrong. Please try again.';
+}
+
+// ---- Registration -------------------------------------------------------
+// Step 1 (account creation) is the ONLY step that can fail the whole call —
+// once the Auth account exists, everything after is "best effort" and is
+// reported back as separate flags instead of a blanket ok:true, so the UI
+// never claims something succeeded when it did not, and never leaves the
+// customer stuck because of a partial failure.
+export async function registerCustomer({ name, email, phone, password }) {
+  let user;
+  try {
+    const a = await authx();
+    const cred = await a.createUserWithEmailAndPassword(a.auth, email, password);
+    user = cred.user;
+  } catch (err) {
+    return { ok: false, step: 'account', error: friendlyError(err) };
+  }
+
+  // From here on the account exists — never report total failure.
+  let verificationEmailSent = false;
+  try {
+    const a = await authx();
+    await a.sendEmailVerification(user);
+    verificationEmailSent = true;
+  } catch (_) {
+    verificationEmailSent = false; // explicitly false — never assumed sent
+  }
+
+  if (name) {
+    try {
+      const a = await authx();
+      await a.updateProfile(user, { displayName: name });
+    } catch (_) { /* non-fatal, display name is cosmetic */ }
+  }
+
+  const profileResult = await ensureCustomerProfile(user, { name, email, phone });
+
+  const warnings = [];
+  if (!verificationEmailSent) {
+    warnings.push('Verification email could not be sent. Use "Resend verification email" after logging in.');
+  }
+  if (!profileResult.ok) {
+    warnings.push('Your profile could not be saved yet. It will be created automatically next time you log in, or you can retry from your Account page.');
+  }
+
+  return {
+    ok: true,
+    user,
+    verificationEmailSent,
+    profileCreated: profileResult.ok,
+    warnings
+  };
+}
+
+// Creates customers/{uid} if it does not already exist. Safe to call again
+// on every login — this is how a profile that failed to save during
+// registration (network blip, etc.) quietly heals itself later, without
+// ever overwriting data the customer may have already edited.
+export async function ensureCustomerProfile(user, fallback = {}) {
+  if (!user) return { ok: false, error: 'You are not logged in.' };
+  try {
+    const { db, doc, getDoc, setDoc, serverTimestamp } = await fire();
+    const ref = doc(db, 'customers', user.uid);
+    const snap = await getDoc(ref);
+    if (snap.exists()) return { ok: true, created: false };
+    await setDoc(ref, {
+      uid: user.uid,
+      name: fallback.name || user.displayName || '',
+      email: user.email || fallback.email || '',
+      phone: fallback.phone || '',
+      addresses: [],
+      createdAt: serverTimestamp()
+    });
+    return { ok: true, created: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+// ---- Login / Logout -------------------------------------------------------
+// Login now also ensures a customers/{uid} profile doc exists (self-heals
+// any profile that failed to save during registration, and covers the
+// edge case of an Auth user that somehow never got one). This NEVER blocks
+// or fails the login itself — a profile hiccup is reported back as a flag,
+// not as a login failure, since the customer is correctly authenticated
+// either way.
+export async function loginCustomer({ email, password }) {
+  try {
+    const a = await authx();
+    const cred = await a.signInWithEmailAndPassword(a.auth, email, password);
+    const profile = await ensureCustomerProfile(cred.user);
+    return {
+      ok: true,
+      user: cred.user,
+      profileReady: profile.ok,
+      profileSelfHealed: !!profile.created
+    };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+export async function logoutCustomer() {
+  try {
+    const a = await authx();
+    await a.signOut(a.auth);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+// ---- Email verification ----------------------------------------------
+export async function resendVerificationEmail() {
+  try {
+    const a = await authx();
+    if (!a.auth.currentUser) return { ok: false, error: 'You are not logged in.' };
+    await a.sendEmailVerification(a.auth.currentUser);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+// ---- Password reset -----------------------------------------------------
+export async function sendPasswordReset({ email }) {
+  try {
+    const a = await authx();
+    await a.sendPasswordResetEmail(a.auth, email);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+// ---- Session / state --------------------------------------------------
+export async function onCustomerAuthChange(callback) {
+  const a = await authx();
+  return a.onAuthStateChanged(a.auth, callback);
+}
+
+export async function getCurrentCustomer() {
+  const a = await authx();
+  return a.auth.currentUser || null;
+}
