@@ -1,0 +1,107 @@
+/* css/account.css — Phase 2 customer account UI.
+   NEW FILE. Does not change css/style.css. Reuses the existing brand
+   variables already defined there (--iv ivory, --gd gold, --gl, --bg beige,
+   --tx text, --mu muted, --ln line/border, --r radius) with safe fallbacks
+   in case this file is ever loaded on its own. Mobile-first, same 760px /
+   1000px breakpoint convention as the rest of the site. */
+
+.zj-acc-card {
+  max-width: 420px;
+  margin: 24px auto;
+  padding: 28px 22px;
+  background: var(--iv, #fffdf8);
+  border: 1px solid var(--ln, #e6ddc9);
+  border-radius: var(--r, 14px);
+  box-shadow: 0 6px 24px rgba(0,0,0,.06);
+}
+
+.zj-acc-title {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+  color: var(--tx, #241f17);
+  text-align: center;
+}
+
+.zj-acc-sub {
+  margin: 0 0 18px;
+  font-size: .9rem;
+  color: var(--mu, #786f5c);
+  text-align: center;
+}
+
+.zj-acc-form { display: flex; flex-direction: column; gap: 14px; }
+
+.zj-acc-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: .85rem;
+  color: var(--mu, #786f5c);
+}
+
+.zj-acc-form input {
+  font-size: 16px; /* prevents iOS zoom-on-focus, matches existing convention */
+  padding: 11px 12px;
+  border: 1px solid var(--ln, #e6ddc9);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--tx, #241f17);
+}
+.zj-acc-form input:focus {
+  outline: none;
+  border-color: var(--gd, #b8964e);
+}
+
+.zj-acc-btn {
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--gd, #b8964e);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.zj-acc-btn:disabled { opacity: .6; cursor: default; }
+.zj-acc-btn--outline {
+  background: transparent;
+  border: 1px solid var(--ln, #e6ddc9);
+  color: var(--tx, #241f17);
+  margin-top: 16px;
+}
+
+.zj-acc-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 6px;
+  color: var(--gd, #b8964e);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
+.zj-acc-switch {
+  margin: 10px 0 0;
+  font-size: .85rem;
+  text-align: center;
+  color: var(--mu, #786f5c);
+}
+.zj-acc-switch a { color: var(--gd, #b8964e); }
+.zj-acc-muted { opacity: .8; }
+
+.zj-acc-field { font-size: .95rem; color: var(--tx, #241f17); margin: 6px 0; }
+
+.zj-acc-status {
+  font-size: .85rem;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.zj-acc-status--error   { background: #fdecea; color: #92261b; }
+.zj-acc-status--success { background: #e9f6ec; color: #1f6d33; }
+.zj-acc-status--info    { background: #fff6e0; color: #7a5c00; }
+
+@media (min-width: 760px) {
+  .zj-acc-card { padding: 36px 32px; }
+}
