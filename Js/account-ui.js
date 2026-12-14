@@ -210,7 +210,7 @@ export function renderForgotPassword(container, { onGoToLogin } = {}) {
 // =======================================================================
 // ACCOUNT HOME (logged-in view: verification banner + logout)
 // =======================================================================
-export function renderAccountHome(container, user, { onLoggedOut } = {}) {
+export function renderAccountHome(container, user, { onLoggedOut, onContinue } = {}) {
   const verified = !!user.emailVerified;
   container.innerHTML = `
     <div class="zj-acc-card">
@@ -223,8 +223,12 @@ export function renderAccountHome(container, user, { onLoggedOut } = {}) {
           <button type="button" class="zj-acc-link-btn" data-resend>Resend verification email</button>
         </div>`}
       <div class="zj-acc-status" hidden data-resend-status></div>
+      <button type="button" class="zj-acc-btn" data-continue>Continue Shopping</button>
       <button type="button" class="zj-acc-btn zj-acc-btn--outline" data-logout>Log out</button>
     </div>`;
+
+  const continueBtn = container.querySelector('[data-continue]');
+  if (continueBtn) continueBtn.addEventListener('click', () => onContinue && onContinue());
 
   const resendBtn = container.querySelector('[data-resend]');
   if (resendBtn) {

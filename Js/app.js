@@ -154,7 +154,7 @@ const faqV=r=>{const qp=(r&&r.q)||{},cs=FC.length?FC:[...new Set(FQ.map(f=>f.cat
  $('#fqi').addEventListener('input',draw);$('#fqc').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.fc;draw()}};draw();
  if(qp.id){const el=$('#faq-'+String(qp.id).replace(/[^\w-]/g,''));if(el){el.open=true;setTimeout(()=>el.scrollIntoView({block:'center'}),100)}}};
 /* ===== Zayumi customer account (Phase 2) ===== */
-const accNav=()=>{$$('[data-r="account"]').forEach(a=>a.textContent=CU?'My Account':'Login')};
+const accNav=()=>{$$('[data-r="account"] .acc-lbl').forEach(s=>s.textContent=CU?'My Account':'Login')};
 const accBox=()=>{$('#app').innerHTML='<div class="wrap narrow" id="acc"></div>';return $('#acc')};
 const loginV=async()=>{document.title='Log in — Zayumi Jewels';const m=await import('./account-ui.js');
  m.renderLogin(accBox(),{onSuccess:u=>{CU=u;accNav();location.hash='#/account'},onGoToRegister:()=>location.hash='#/register',onGoToForgot:()=>location.hash='#/forgot'})};
@@ -163,8 +163,8 @@ const registerV=async()=>{document.title='Create account — Zayumi Jewels';cons
 const forgotV=async()=>{document.title='Reset password — Zayumi Jewels';const m=await import('./account-ui.js');
  m.renderForgotPassword(accBox(),{onGoToLogin:()=>location.hash='#/login'})};
 const accountV=async()=>{document.title='My Account — Zayumi Jewels';const m=await import('./account-ui.js'),user=await m.getCurrentCustomer();const box=accBox();
- if(user)m.renderAccountHome(box,user,{onLoggedOut:()=>{CU=null;accNav();location.hash='#/'}});
- else m.renderLogin(box,{onSuccess:u=>{CU=u;accNav();m.renderAccountHome(box,u,{onLoggedOut:()=>{CU=null;accNav();location.hash='#/'}})},onGoToRegister:()=>location.hash='#/register',onGoToForgot:()=>location.hash='#/forgot'})};
+ if(user)m.renderAccountHome(box,user,{onLoggedOut:()=>{CU=null;accNav();location.hash='#/'},onContinue:()=>location.hash='#/shop'});
+ else m.renderLogin(box,{onSuccess:u=>{CU=u;accNav();m.renderAccountHome(box,u,{onLoggedOut:()=>{CU=null;accNav();location.hash='#/'},onContinue:()=>location.hash='#/shop'})},onGoToRegister:()=>location.hash='#/register',onGoToForgot:()=>location.hash='#/forgot'})};
 const V={home,shop,p:prod,wishlist:wishV,cart:cartV,checkout:chk,pay:payV,page:pg,check:chkp,faq:faqV,login:loginV,register:registerV,forgot:forgotV,account:accountV};
 const render=()=>{stopPoll();if(LY){LY.remove();LY=null}const r=R(),k=r.p[0]||(!location.hash&&document.body.dataset.page?'page':'home');document.title='Zayumi Jewels — Elegance in Every Detail';const o=$('#ld');if(o)o.remove();(V[k]||nf)(r);
  $$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===(k==='p'?'shop':['login','register','forgot'].includes(k)?'account':k)));scrollTo(0,0);const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';reveal();dr(false)};
