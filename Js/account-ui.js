@@ -242,6 +242,7 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue } =
   }
 
   container.querySelector('[data-logout]').addEventListener('click', async () => {
+    if (!confirm('Are you sure you want to log out?')) return;
     const res = await logoutCustomer();
     if (res.ok) onLoggedOut && onLoggedOut();
   });
