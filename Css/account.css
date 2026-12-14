@@ -12,14 +12,42 @@
 }
 
 .zj-acc-card {
+  position: relative;
   max-width: 420px;
   margin: 28px auto;
-  padding: 32px 22px 28px;
-  background: var(--iv, #fffdf8);
-  border: 1px solid var(--ln, #e6ddc9);
-  border-radius: var(--r, 14px);
-  box-shadow: 0 10px 32px rgba(0,0,0,.08);
+  padding: 38px 22px 28px;
+  /* Deliberately a fixed near-white, not var(--iv) — on some pages the
+     brand "ivory" token is nearly identical to the page background, which
+     made the card invisible. A fixed tone + strong shadow guarantees the
+     card always reads as a distinct card. */
+  background: #fffaf2;
+  border: 1px solid rgba(0,0,0,.07);
+  border-radius: var(--r, 16px);
+  box-shadow: 0 16px 40px rgba(0,0,0,.16), 0 2px 10px rgba(0,0,0,.06);
   animation: zjFade .45s ease both;
+  overflow: hidden;
+}
+.zj-acc-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--gd, #b8964e), var(--gl, #e3c988), var(--gd, #b8964e));
+}
+
+.zj-acc-avatar {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--gd, #b8964e), var(--gl, #e3c988));
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(184,150,78,.4);
 }
 
 .zj-acc-title {
@@ -129,12 +157,26 @@
 .zj-acc-switch a:hover { border-color: var(--gd, #b8964e); }
 .zj-acc-muted { opacity: .75; }
 
+.zj-acc-fields { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 22px; }
 .zj-acc-field {
-  font-size: .95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  background: rgba(0,0,0,.03);
+  border-radius: 10px;
+}
+.zj-acc-flabel {
+  font-size: .66rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--mu, #786f5c);
+  font-weight: 700;
+}
+.zj-acc-fval {
+  font-size: .98rem;
   color: var(--tx, #241f17);
-  margin: 8px 0;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--ln, #e6ddc9);
+  font-weight: 500;
 }
 
 .zj-acc-status {
