@@ -41,6 +41,28 @@ function statusBox(el, msg, kind) {
   el.hidden = !msg;
 }
 
+// Custom branded confirm popup — replaces the native browser confirm()
+// dialog, which always looks like generic unstyled browser chrome.
+function showConfirmModal(message, { confirmLabel = 'Confirm', cancelLabel = 'Cancel' } = {}) {
+  return new Promise(resolve => {
+    const overlay = document.createElement('div');
+    overlay.className = 'zj-acc-modal-overlay';
+    overlay.innerHTML = `
+      <div class="zj-acc-modal" role="dialog" aria-modal="true">
+        <p class="zj-acc-modal-msg">${esc(message)}</p>
+        <div class="zj-acc-modal-actions">
+          <button type="button" class="zj-acc-btn zj-acc-btn--outline" data-cancel>${esc(cancelLabel)}</button>
+          <button type="button" class="zj-acc-btn" data-confirm>${esc(confirmLabel)}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const cleanup = result => { overlay.remove(); resolve(result); };
+    overlay.querySelector('[data-cancel]').addEventListener('click', () => cleanup(false));
+    overlay.querySelector('[data-confirm]').addEventListener('click', () => cleanup(true));
+    overlay.addEventListener('click', e => { if (e.target === overlay) cleanup(false); });
+  });
+}
+
 function setBusy(form, busy) {
   form.querySelectorAll('button[type="submit"]').forEach(b => {
     b.disabled = busy;
@@ -246,7 +268,8 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue } =
   }
 
   container.querySelector('[data-logout]').addEventListener('click', async () => {
-    if (!confirm('Are you sure you want to log out?')) return;
+    const ok = await showConfirmModal('Are you sure you want to log out?', { confirmLabel: 'Log out' });
+    if (!ok) return;
     const res = await logoutCustomer();
     if (res.ok) onLoggedOut && onLoggedOut();
   });
