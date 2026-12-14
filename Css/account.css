@@ -162,3 +162,27 @@
   .zj-acc-card { padding: 40px 36px 34px; }
   .zj-acc-title { font-size: 1.6rem; }
 }
+
+/* Header account icon-button — one single entry point, visible on both
+   mobile and desktop (sibling of the header's logo/nav, not inside .bn/.dn,
+   so it is unaffected by whatever rules show/hide those at each width). */
+.acc-ico {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 8px 10px;
+  border-radius: 999px;
+  color: var(--tx, #241f17);
+  text-decoration: none;
+  transition: background-color .15s ease;
+}
+.acc-ico:hover { background: var(--bg, #f3ecdd); }
+.acc-ico svg { flex: 0 0 auto; }
+.acc-ico .acc-lbl { font-size: .85rem; font-weight: 500; white-space: nowrap; }
+
+@media (max-width: 759px) {
+  /* Icon-only on mobile — clean, compact, same spot every ecommerce app uses. */
+  .acc-ico { padding: 8px; }
+  .acc-ico .acc-lbl { display: none; }
+}
