@@ -1,40 +1,35 @@
-// Payment adapter. READ-ONLY: it only interprets the `payment` map that the payment backend writes
-// into the Firestore order (Admin SDK). The browser never writes payment fields and never calls the
-// payment API. If the backend schema changes, only this file needs to change.
-// Expected (proposed) schema: order.payment = {gatewayOrderId, status, utr, amount, paidAt, verifiedBy:'server'}
-import{N}from'./common.js';
-export const PAY_LABEL={unpaid:'No payment record',awaiting:'Awaiting verification',paid:'Paid (verified)',failed:'Failed / rejected',expired:'Expired'};
-// An order counts as PAID only when the server wrote status 'paid' AND a UTR AND a positive amount.
-// Anything else (including a submitted-but-unverified UTR) is NOT paid.
-export const readPayment=o=>{const p=o&&o.payment&&typeof o.payment==='object'?o.payment:null;
- if(!p)return{status:'unpaid',raw:'',utr:'',amount:0,paidAt:null,verifiedBy:'',gatewayOrderId:''};
- const raw=String(p.status||'').toLowerCase(),utr=String(p.utr||p.txnId||''),amt=N(p.amount);
- let status='awaiting';
- if(raw==='paid'&&p.verifiedBy==='server'&&utr&&amt>0)status='paid';
- else if(raw==='expired')status='expired';
- else if(raw==='failed'||raw==='rejected')status='failed';
- return{status,raw,utr,amount:status==='paid'?amt:0,paidAt:p.paidAt||null,verifiedBy:String(p.verifiedBy||''),gatewayOrderId:String(p.gatewayOrderId||p.orderId||'')}};
-// Amount the customer owes for goods: subtotal minus discount. Delivery (confirmed later on WhatsApp)
-// and the legacy `codCharge` field are not part of it.
-export const baseAmount=o=>Math.max(0,N(o.subtotal)-N(o.discount));
-// COD / prepaid money picture. `cfg.codAdvance` (data/config.json) is the ONLY place the advance is configured.
-export const money=(o,cfg)=>{const p=readPayment(o),adv=N(cfg&&cfg.codAdvance),base=baseAmount(o),cod=o.pay==='COD',paid=p.amount;
- return{p,base,cod,configuredAdvance:adv,paid,
-  due:Math.max(0,base-paid),                                   // what is still to collect (verified payments only)
-  provisional:cod&&adv&&p.status!=='paid'?Math.max(0,base-adv):null, // preview only, never used in totals
-  legacyCharge:N(o.codCharge)}};
-// Heuristic flags. These compare client-supplied order data with the public catalog. They are WARNINGS,
-// not security: orders are created by the browser, so real validation must happen on a server.
-export const flags=(o,cfg,catalog,dupUtr)=>{const F=[],m=money(o,cfg),its=o.items||[],c=new Map((catalog||[]).map(p=>[p.id,p]));
- if(!o.validatedBy)F.push('Not validated by a server (order data came from the customer’s browser).');
- const sum=its.reduce((a,x)=>a+N(x.qty)*N(x.price),0);
- if(sum!==N(o.subtotal))F.push(`Items add up to ₹${sum} but subtotal says ₹${N(o.subtotal)}.`);
- if(N(o.total)!==base2(o))F.push(`Total ₹${N(o.total)} differs from subtotal − discount + COD charge (₹${base2(o)}).`);
- for(const x of its){const p=c.get(x.id);if(!p)F.push(`Unknown product ID ${x.id}.`);else if(N(p.price)!==N(x.price))F.push(`${x.id}: order price ₹${N(x.price)} ≠ catalog ₹${N(p.price)}.`)}
- if(m.cod&&m.legacyCharge>0&&m.p.status==='paid')F.push('Legacy COD charge is present together with a verified advance (double-charge risk).');
- if(m.cod&&m.p.status==='paid'&&m.configuredAdvance&&m.paid!==m.configuredAdvance)F.push(`Verified advance ₹${m.paid} differs from configured ₹${m.configuredAdvance}.`);
- if(m.p.utr&&dupUtr&&dupUtr.has(m.p.utr))F.push(`UTR ${m.p.utr} appears on more than one loaded order.`);
+// Payment adapter (READ-ONLY). Interprets the fields the payment backend writes into each order:
+// paymentStatus ('successful' | 'refunded'), onlinePaid, balanceDue, paymentId, txnId, paidAt, verification{}.
+// The browser never writes order or payment fields; payment state only changes through the payment API.
+import{N,isCod}from'./common.js';
+export const PAY_LABEL={paid:'Paid (verified)',refunded:'Refunded',legacy:'Legacy order (no online payment)',unknown:'Payment status unknown'};
+export const PS_LABEL={initiated:'Started',pending:'Pending',verification_required:'Needs review',successful:'Successful',failed:'Failed',cancelled:'Cancelled',refunded:'Refunded'};
+export const REASON={mail_not_found:'No matching money-received email found',amount_mismatch:'Amount in the email does not match the order amount',utr_reused:'This UTR was already used for another payment',duplicate_payment_needs_refund:'Duplicate payment: customer paid twice and needs a refund',dkim_not_verified:'Email signature (DKIM) could not be verified',sender_not_allowed:'Email came from a sender that is not allowed',outside_time_window:'Payment email is outside the allowed time window',not_a_credit_mail:'Email is not a money-received (credit) email',utr_not_in_mail:'The UTR typed by the customer is not in the email',mailbox_unreachable:'Mailbox could not be reached',expired:'Payment attempt expired',user_cancelled:'Customer cancelled the payment'};
+export const reasonText=r=>r?(REASON[r]||String(r).replace(/_/g,' ')):'—';
+// 'paid' ONLY when the backend wrote paymentStatus === 'successful'.
+export const readPayment=o=>{const raw=String(o.paymentStatus||'').toLowerCase(),p=o.payment&&typeof o.payment==='object'?o.payment:{},v=o.verification&&typeof o.verification==='object'?o.verification:{};
+ const status=raw==='successful'?'paid':raw==='refunded'?'refunded':raw?'unknown':(o.paymentId||o.txnId?'unknown':'legacy');
+ return{status,raw,method:o.paymentMethod||o.pay||'',utr:String(o.txnId||p.txnId||''),paymentId:String(o.paymentId||p.paymentId||''),paidAt:o.paidAt||p.paidAt||null,verifiedBy:String(v.by||''),verifiedSource:String(v.source||''),mailTs:v.mailTs||null}};
+const r2=x=>Math.round(N(x)*100)/100;
+// Money picture straight from the stored order. total = goods + delivery + COD booking charge;
+// onlinePaid + balanceDue = total. For COD the Rs 99 is inside onlinePaid and is never charged again.
+export const money=o=>{const subtotal=N(o.subtotal),discount=N(o.discount),goods=o.goodsTotal!==undefined?N(o.goodsTotal):Math.max(0,subtotal-discount),delivery=N(o.deliveryCharge);
+ return{subtotal,discount,goods,delivery,deliveryFree:!!o.deliveryFree||delivery===0,codCharge:N(o.codCharge),total:N(o.total),paid:N(o.onlinePaid),balance:N(o.balanceDue),cod:isCod(o)}};
+// Warnings for an admin to look at. A normal order (incl. Rs 59 delivery) must produce none.
+export const flags=(o,dupUtr)=>{const F=[],p=readPayment(o),m=money(o);
+ if(p.status==='legacy'){F.push('Legacy order created before online payments. Payment and delivery were handled manually, so the totals are not comparable.');return F}
+ const sum=(o.items||[]).reduce((a,x)=>a+N(x.qty)*N(x.price),0);
+ if(r2(sum)!==r2(o.subtotal))F.push(`Items add up to ₹${r2(sum)} but subtotal says ₹${r2(o.subtotal)}.`);
+ if(o.goodsTotal!==undefined&&r2(o.goodsTotal)!==r2(Math.max(0,m.subtotal-m.discount)))F.push(`Goods total ₹${r2(o.goodsTotal)} differs from subtotal − discount (₹${r2(Math.max(0,m.subtotal-m.discount))}).`);
+ if(r2(m.total)!==r2(m.goods+m.delivery+m.codCharge))F.push(`Total ₹${r2(m.total)} differs from goods + delivery + COD charge (₹${r2(m.goods+m.delivery+m.codCharge)}).`);
+ if(r2(m.paid+m.balance)!==r2(m.total))F.push(`Paid online ₹${r2(m.paid)} + balance ₹${r2(m.balance)} does not equal total ₹${r2(m.total)}.`);
+ if(!p.paymentId)F.push('paymentId is missing on this order.');
+ if(!p.utr)F.push('Transaction ID (UTR) is missing on this order.');
+ if(p.utr&&dupUtr&&dupUtr.has(p.utr))F.push(`Transaction ID ${p.utr} appears on more than one loaded order.`);
+ if(m.cod&&m.paid&&r2(m.paid)!==r2(m.codCharge))F.push(`COD order: paid online ₹${r2(m.paid)} differs from the COD booking charge ₹${r2(m.codCharge)}.`);
+ if(!m.cod&&m.balance>0)F.push(`Prepaid order still shows a balance of ₹${r2(m.balance)} on delivery.`);
  return F};
-const base2=o=>Math.max(0,N(o.subtotal)-N(o.discount))+N(o.codCharge);
-// UTRs that occur on more than one order in `orders` (only covers the orders passed in).
+// Transaction IDs that appear on more than one of the given orders (only covers the orders passed in).
 export const dupUtrs=orders=>{const s=new Map();orders.forEach(o=>{const u=readPayment(o).utr;if(u)s.set(u,(s.get(u)||0)+1)});return new Set([...s].filter(([,n])=>n>1).map(([u])=>u))};
+// Cancelled order whose money is still with us: needs a refund through the Payments tab.
+export const refundNeeded=o=>o.status==='cancelled'&&readPayment(o).status==='paid';
