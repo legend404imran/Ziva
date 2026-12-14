@@ -19,7 +19,13 @@ import {
   resendVerificationEmail,
   ensureCustomerProfile,
   onCustomerAuthChange,
-  getCurrentCustomer
+  getCurrentCustomer,
+  getCustomerProfile,
+  updateCustomerProfile,
+  addAddress,
+  updateAddress,
+  deleteAddress,
+  setDefaultAddress
 } from './customer-auth.js';
 
 // ---- tiny local helpers (self-contained — no dependency on app.js internals) ----
@@ -232,7 +238,7 @@ export function renderForgotPassword(container, { onGoToLogin } = {}) {
 // =======================================================================
 // ACCOUNT HOME (logged-in view: verification banner + logout)
 // =======================================================================
-export function renderAccountHome(container, user, { onLoggedOut, onContinue } = {}) {
+export function renderAccountHome(container, user, { onLoggedOut, onContinue, onEditProfile, onManageAddresses } = {}) {
   const verified = !!user.emailVerified;
   const initial = esc(((user.displayName || user.email || '?').trim().charAt(0) || '?').toUpperCase());
   container.innerHTML = `
@@ -249,9 +255,16 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue } =
           <button type="button" class="zj-acc-link-btn" data-resend>Resend verification email</button>
         </div>`}
       <div class="zj-acc-status" hidden data-resend-status></div>
+      <div class="zj-acc-quicklinks">
+        <a href="#" data-go="profile">Edit Profile</a>
+        <a href="#" data-go="addresses">Saved Addresses</a>
+      </div>
       <button type="button" class="zj-acc-btn" data-continue>Continue Shopping</button>
       <button type="button" class="zj-acc-btn zj-acc-btn--outline" data-logout>Log out</button>
     </div>`;
+
+  container.querySelector('[data-go="profile"]').addEventListener('click', e => { e.preventDefault(); onEditProfile && onEditProfile(); });
+  container.querySelector('[data-go="addresses"]').addEventListener('click', e => { e.preventDefault(); onManageAddresses && onManageAddresses(); });
 
   const continueBtn = container.querySelector('[data-continue]');
   if (continueBtn) continueBtn.addEventListener('click', () => onContinue && onContinue());
@@ -296,3 +309,198 @@ export function bootAccountSession(onChange) {
 }
 
 export { getCurrentCustomer };
+
+// =======================================================================
+// EDIT PROFILE (Phase 3)
+// =======================================================================
+export function renderProfileEdit(container, { onBack } = {}) {
+  container.innerHTML = `
+    <div class="zj-acc-card">
+      <h2 class="zj-acc-title">Edit Profile</h2>
+      <form class="zj-acc-form" data-f="profile">
+        <label>Full name
+          <input type="text" name="name" maxlength="100" required>
+        </label>
+        <label>Phone
+          <input type="tel" name="phone" maxlength="15">
+        </label>
+        <div class="zj-acc-status" hidden></div>
+        <button type="submit" class="zj-acc-btn">Save changes</button>
+      </form>
+      <p class="zj-acc-switch"><a href="#" data-go="back">Back to My Account</a></p>
+    </div>`;
+
+  const form = container.querySelector('[data-f="profile"]');
+  const status = form.querySelector('.zj-acc-status');
+  container.querySelector('[data-go="back"]').addEventListener('click', e => { e.preventDefault(); onBack && onBack(); });
+
+  (async () => {
+    const user = await getCurrentCustomer();
+    if (!user) return;
+    const res = await getCustomerProfile(user.uid);
+    if (res.ok) {
+      form.name.value = res.profile.name || '';
+      form.phone.value = res.profile.phone || '';
+    }
+  })();
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const user = await getCurrentCustomer();
+    if (!user) return statusBox(status, 'You are not logged in.', 'error');
+    const fd = new FormData(form);
+    const name = fd.get('name').trim();
+    const phone = fd.get('phone').trim();
+    if (!name) return statusBox(status, 'Please enter your name.', 'error');
+    if (phone && !PHONE_RE.test(phone.replace(/[\s-]/g, ''))) return statusBox(status, 'Please enter a valid 10-digit Indian mobile number.', 'error');
+
+    setBusy(form, true);
+    statusBox(status, '', null);
+    const res = await updateCustomerProfile(user.uid, { name, phone });
+    setBusy(form, false);
+    if (!res.ok) return statusBox(status, res.error, 'error');
+    statusBox(status, 'Profile updated.', 'success');
+  });
+}
+
+// =======================================================================
+// SAVED ADDRESSES — list (Phase 3)
+// =======================================================================
+function addressCardHTML(a, i) {
+  return `
+    <div class="zj-acc-addr" data-idx="${i}">
+      ${a.isDefault ? '<span class="zj-acc-addr-badge">Default</span>' : ''}
+      <p class="zj-acc-addr-name">${esc(a.name)}${a.label ? ' · ' + esc(a.label) : ''}</p>
+      <p class="zj-acc-addr-line">${esc(a.addr)}</p>
+      <p class="zj-acc-addr-line">${esc(a.land ? a.land + ' — ' : '')}${esc(a.pin)}</p>
+      <p class="zj-acc-addr-line">${esc(a.phone)}</p>
+      <div class="zj-acc-addr-actions">
+        ${a.isDefault ? '' : '<button type="button" class="zj-acc-link-btn" data-setdef>Set as default</button>'}
+        <button type="button" class="zj-acc-link-btn" data-edit>Edit</button>
+        <button type="button" class="zj-acc-link-btn zj-acc-link-btn--danger" data-del>Delete</button>
+      </div>
+    </div>`;
+}
+
+export function renderAddressBook(container, { onBack, onAdd, onEdit } = {}) {
+  container.innerHTML = `
+    <div class="zj-acc-card">
+      <h2 class="zj-acc-title">Saved Addresses</h2>
+      <div class="zj-acc-status" hidden></div>
+      <div data-list></div>
+      <button type="button" class="zj-acc-btn" data-add>+ Add New Address</button>
+      <p class="zj-acc-switch"><a href="#" data-go="back">Back to My Account</a></p>
+    </div>`;
+
+  const status = container.querySelector('.zj-acc-status');
+  const list = container.querySelector('[data-list]');
+  container.querySelector('[data-go="back"]').addEventListener('click', e => { e.preventDefault(); onBack && onBack(); });
+  container.querySelector('[data-add]').addEventListener('click', () => onAdd && onAdd());
+
+  let user, addresses = [];
+
+  async function load() {
+    statusBox(status, '', null);
+    user = await getCurrentCustomer();
+    if (!user) return statusBox(status, 'You are not logged in.', 'error');
+    const res = await getCustomerProfile(user.uid);
+    if (!res.ok) return statusBox(status, res.error, 'error');
+    addresses = res.profile.addresses || [];
+    paint();
+  }
+
+  function paint() {
+    if (!addresses.length) {
+      list.innerHTML = '<p class="zj-acc-switch zj-acc-muted">No saved addresses yet.</p>';
+      return;
+    }
+    list.innerHTML = addresses.map(addressCardHTML).join('');
+    list.querySelectorAll('[data-idx]').forEach(card => {
+      const i = Number(card.dataset.idx);
+      const editBtn = card.querySelector('[data-edit]');
+      const delBtn = card.querySelector('[data-del]');
+      const defBtn = card.querySelector('[data-setdef]');
+      editBtn.addEventListener('click', () => onEdit && onEdit(i, addresses[i]));
+      delBtn.addEventListener('click', async () => {
+        const ok = await showConfirmModal('Delete this address?', { confirmLabel: 'Delete' });
+        if (!ok) return;
+        const res = await deleteAddress(user.uid, i);
+        if (!res.ok) return statusBox(status, res.error, 'error');
+        await load();
+      });
+      if (defBtn) defBtn.addEventListener('click', async () => {
+        const res = await setDefaultAddress(user.uid, i);
+        if (!res.ok) return statusBox(status, res.error, 'error');
+        await load();
+      });
+    });
+  }
+
+  load();
+}
+
+// =======================================================================
+// SAVED ADDRESSES — add/edit form (Phase 3)
+// =======================================================================
+export function renderAddressForm(container, { index = null, address = null, onSaved, onCancel } = {}) {
+  const a = address || {};
+  container.innerHTML = `
+    <div class="zj-acc-card">
+      <h2 class="zj-acc-title">${index === null ? 'Add Address' : 'Edit Address'}</h2>
+      <form class="zj-acc-form" data-f="addr">
+        <label>Label (optional)
+          <input type="text" name="label" maxlength="40" placeholder="Home, Office..." value="${esc(a.label || '')}">
+        </label>
+        <label>Full name
+          <input type="text" name="name" maxlength="100" required value="${esc(a.name || '')}">
+        </label>
+        <label>Phone
+          <input type="tel" name="phone" maxlength="15" required value="${esc(a.phone || '')}">
+        </label>
+        <label>Address
+          <textarea name="addr" maxlength="400" required rows="3">${esc(a.addr || '')}</textarea>
+        </label>
+        <label>Pincode
+          <input type="text" name="pin" maxlength="10" required value="${esc(a.pin || '')}">
+        </label>
+        <label>Landmark (optional)
+          <input type="text" name="land" maxlength="150" value="${esc(a.land || '')}">
+        </label>
+        <label class="zj-acc-checkbox">
+          <input type="checkbox" name="isDefault" ${a.isDefault ? 'checked' : ''}> Set as default address
+        </label>
+        <div class="zj-acc-status" hidden></div>
+        <button type="submit" class="zj-acc-btn">Save Address</button>
+      </form>
+      <p class="zj-acc-switch"><a href="#" data-go="cancel">Cancel</a></p>
+    </div>`;
+
+  const form = container.querySelector('[data-f="addr"]');
+  const status = form.querySelector('.zj-acc-status');
+  container.querySelector('[data-go="cancel"]').addEventListener('click', e => { e.preventDefault(); onCancel && onCancel(); });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const user = await getCurrentCustomer();
+    if (!user) return statusBox(status, 'You are not logged in.', 'error');
+    const fd = new FormData(form);
+    const data = {
+      label: fd.get('label').trim(),
+      name: fd.get('name').trim(),
+      phone: fd.get('phone').trim(),
+      addr: fd.get('addr').trim(),
+      pin: fd.get('pin').trim(),
+      land: fd.get('land').trim(),
+      isDefault: fd.get('isDefault') === 'on'
+    };
+    if (!data.name || !data.phone || !data.addr || !data.pin) return statusBox(status, 'Please fill all required fields.', 'error');
+    if (!PHONE_RE.test(data.phone.replace(/[\s-]/g, ''))) return statusBox(status, 'Please enter a valid 10-digit Indian mobile number.', 'error');
+
+    setBusy(form, true);
+    statusBox(status, '', null);
+    const res = index === null ? await addAddress(user.uid, data) : await updateAddress(user.uid, index, data);
+    setBusy(form, false);
+    if (!res.ok) return statusBox(status, res.error, 'error');
+    onSaved && onSaved();
+  });
+}

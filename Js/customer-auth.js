@@ -163,6 +163,120 @@ export async function sendPasswordReset({ email }) {
   }
 }
 
+// ---- Profile read/update (Phase 3) -------------------------------------
+export async function getCustomerProfile(uid) {
+  try {
+    const { db, doc, getDoc } = await fire();
+    const snap = await getDoc(doc(db, 'customers', uid));
+    if (!snap.exists()) return { ok: false, error: 'Profile not found.' };
+    return { ok: true, profile: snap.data() };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+export async function updateCustomerProfile(uid, { name, phone }) {
+  try {
+    const { db, doc, updateDoc } = await fire();
+    const patch = {};
+    if (name !== undefined) patch.name = name;
+    if (phone !== undefined) patch.phone = phone;
+    await updateDoc(doc(db, 'customers', uid), patch);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+// ---- Saved address book (Phase 3) --------------------------------------
+// Addresses live as a plain array on the same customers/{uid} doc (matches
+// the firestore.rules validAddresses() shape: label, name, phone, addr,
+// pin, land, isDefault). Max 10, enforced both here and in the rules.
+const MAX_ADDRESSES = 10;
+
+function cleanAddress(a) {
+  return {
+    label: a.label || '',
+    name: a.name,
+    phone: a.phone,
+    addr: a.addr,
+    pin: a.pin,
+    land: a.land || '',
+    isDefault: !!a.isDefault
+  };
+}
+function enforceSingleDefault(list, defaultIdx) {
+  return list.map((a, i) => (i === defaultIdx ? a : { ...a, isDefault: false }));
+}
+
+export async function addAddress(uid, address) {
+  try {
+    const { db, doc, getDoc, updateDoc } = await fire();
+    const ref = doc(db, 'customers', uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return { ok: false, error: 'Profile not found.' };
+    const addresses = snap.data().addresses || [];
+    if (addresses.length >= MAX_ADDRESSES) return { ok: false, error: `You can save up to ${MAX_ADDRESSES} addresses.` };
+    let next = [...addresses, cleanAddress(address)];
+    if (address.isDefault) next = enforceSingleDefault(next, next.length - 1);
+    await updateDoc(ref, { addresses: next });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+export async function updateAddress(uid, index, address) {
+  try {
+    const { db, doc, getDoc, updateDoc } = await fire();
+    const ref = doc(db, 'customers', uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return { ok: false, error: 'Profile not found.' };
+    const addresses = snap.data().addresses || [];
+    if (index < 0 || index >= addresses.length) return { ok: false, error: 'Address not found.' };
+    let next = addresses.slice();
+    next[index] = cleanAddress(address);
+    if (address.isDefault) next = enforceSingleDefault(next, index);
+    await updateDoc(ref, { addresses: next });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+export async function deleteAddress(uid, index) {
+  try {
+    const { db, doc, getDoc, updateDoc } = await fire();
+    const ref = doc(db, 'customers', uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return { ok: false, error: 'Profile not found.' };
+    const addresses = snap.data().addresses || [];
+    if (index < 0 || index >= addresses.length) return { ok: false, error: 'Address not found.' };
+    const next = addresses.slice();
+    next.splice(index, 1);
+    await updateDoc(ref, { addresses: next });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+export async function setDefaultAddress(uid, index) {
+  try {
+    const { db, doc, getDoc, updateDoc } = await fire();
+    const ref = doc(db, 'customers', uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return { ok: false, error: 'Profile not found.' };
+    const addresses = snap.data().addresses || [];
+    if (index < 0 || index >= addresses.length) return { ok: false, error: 'Address not found.' };
+    const next = enforceSingleDefault(addresses, index);
+    await updateDoc(ref, { addresses: next });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
 // ---- Session / state --------------------------------------------------
 export async function onCustomerAuthChange(callback) {
   const a = await authx();
