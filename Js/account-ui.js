@@ -212,11 +212,15 @@ export function renderForgotPassword(container, { onGoToLogin } = {}) {
 // =======================================================================
 export function renderAccountHome(container, user, { onLoggedOut, onContinue } = {}) {
   const verified = !!user.emailVerified;
+  const initial = esc(((user.displayName || user.email || '?').trim().charAt(0) || '?').toUpperCase());
   container.innerHTML = `
     <div class="zj-acc-card">
+      <div class="zj-acc-avatar">${initial}</div>
       <h2 class="zj-acc-title">My Account</h2>
-      <p class="zj-acc-field"><strong>Name:</strong> ${esc(user.displayName || '—')}</p>
-      <p class="zj-acc-field"><strong>Email:</strong> ${esc(user.email)}</p>
+      <div class="zj-acc-fields">
+        <div class="zj-acc-field"><span class="zj-acc-flabel">Name</span><span class="zj-acc-fval">${esc(user.displayName || '—')}</span></div>
+        <div class="zj-acc-field"><span class="zj-acc-flabel">Email</span><span class="zj-acc-fval">${esc(user.email)}</span></div>
+      </div>
       ${verified ? '' : `
         <div class="zj-acc-status zj-acc-status--info" data-verify-banner>
           Your email is not verified yet.
