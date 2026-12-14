@@ -257,3 +257,57 @@
 }
 .zj-acc-modal-actions { display: flex; gap: 10px; }
 .zj-acc-modal-actions .zj-acc-btn { margin-top: 0; flex: 1; }
+
+/* Phase 3 — profile + address book */
+.zj-acc-form textarea {
+  font-size: 16px;
+  padding: 11px 14px;
+  border: 1px solid var(--ln, #e6ddc9);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--tx, #241f17);
+  resize: vertical;
+  font-family: inherit;
+}
+.zj-acc-form textarea:focus {
+  outline: none;
+  border-color: var(--gd, #b8964e);
+  box-shadow: 0 0 0 3px rgba(184,150,78,.22);
+}
+.zj-acc-checkbox { flex-direction: row !important; align-items: center; gap: 8px !important; font-size: .88rem; color: var(--tx, #241f17); }
+.zj-acc-checkbox input { width: 16px; height: 16px; min-height: 0; }
+
+.zj-acc-quicklinks {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 4px 0 18px;
+  font-size: .85rem;
+}
+.zj-acc-quicklinks a { color: var(--gd, #b8964e); text-decoration: underline; }
+
+.zj-acc-addr {
+  position: relative;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: rgba(0,0,0,.03);
+  border-radius: 12px;
+  border: 1px solid var(--ln, #e6ddc9);
+}
+.zj-acc-addr-badge {
+  position: absolute;
+  top: 12px; right: 14px;
+  font-size: .62rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--gd, #b8964e);
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.zj-acc-addr-name { margin: 0 0 4px; font-weight: 700; color: var(--tx, #241f17); padding-right: 70px; }
+.zj-acc-addr-line { margin: 0; font-size: .85rem; color: var(--mu, #786f5c); line-height: 1.5; }
+.zj-acc-addr-actions { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
+.zj-acc-addr-actions .zj-acc-link-btn { margin-left: 0; font-size: .8rem; }
+.zj-acc-link-btn--danger { color: #c0392b; }
