@@ -1,11 +1,12 @@
 // Dashboard block on the main admin screen. Every number is labelled either
 // "All-time" (server-side count/sum over the whole collection) or "Loaded sample" (limited window).
 import{esc,N,R,ts,toDate,dayKey,FS,cssOnce,products,ST,BOOKED}from'./common.js';
+import{av,skel}from'./ui.js';
 let CACHE=null;
 export const mount=async(_root,ctx,el)=>{if(!el)return;await cssOnce();
  _root.onclick=null;el.onclick=e=>{if(e.target.closest('[data-z=rf]')){e.preventDefault();CACHE=null;mount(_root,ctx,el)}};
  if(CACHE&&Date.now()-CACHE.t<6e4){el.innerHTML=CACHE.h;return}
- el.innerHTML='<div class="zadm"><p class="mu">Loading statistics…</p></div>';
+ el.innerHTML=`<div class="zadm">${skel(3)}</div>`;
  const f=await FS().catch(e=>{ctx.fail(e)});if(!f)return;
  const col=f.collection(f.db,'orders'),pay=f.collection(f.db,'payments'),Q=(...c)=>f.query(col,...c),P=(...c)=>f.query(pay,...c),W=f.where;
  const cnt=async q=>{try{return(await f.getCountFromServer(q)).data().count}catch{return null}};
@@ -35,5 +36,5 @@ export const mount=async(_root,ctx,el)=>{if(!el)return;await cssOnce();
  <p class="mu">A payment counts as successful only when the payment backend verified it. Open the Payments tab to act on “Needs review”.</p>
  <h3>Products</h3><div class="zg">${card('Total products',PR.length,'From products.json')}${card('Low stock (≤5)',low,'products.json stock, static')}${card('Out of stock',out,'products.json stock, static')}</div>
  <p class="mu">Product stock here is the number written in products.json. Real stock tracking is a later phase.</p>
- ${ch}<h3>Recent orders</h3>${recent.length?recent.map(o=>`<div class="ir"><span><span><b>${esc((o.customer||{}).name)}</b></span><br><span class="mu">${esc(o.id)} · ${esc(ts(o.createdAt))}</span></span><span class="r">${R(o.total)}<br><i class="bg ${o.status==='cancelled'?'x':''}">${esc(ST[o.status]||o.status)}</i></span></div>`).join(''):'<p class="mu">No orders in the last 7 days.</p>'}
+ ${ch}<h3>Recent orders</h3>${recent.length?'<div class="lst">'+recent.map(o=>`<div class="ir"><span class="rw">${av((o.customer||{}).name)}<span><b>${esc((o.customer||{}).name)}</b><br><span class="mu">${esc(o.id)} · ${esc(ts(o.createdAt))}</span></span></span><span class="r">${R(o.total)}<br><i class="bg ${o.status==='cancelled'?'x':''}">${esc(ST[o.status]||o.status)}</i></span></div>`).join('')+'</div>':'<p class="mu">No orders in the last 7 days.</p>'}
  <p class="mu">Recent orders = latest 8 from the loaded 7-day sample, not all-time.</p><p class="act"><button class="btn o" data-z="rf">Refresh statistics</button></p><p class="mu">Statistics are cached for 1 minute to save Firebase reads.</p></div>`;CACHE={t:Date.now(),h:el.innerHTML}};

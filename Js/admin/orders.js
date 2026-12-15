@@ -2,25 +2,26 @@
 // Payment data is READ-ONLY here; it is written only by the payment backend.
 import{$,esc,N,R,ts,toDate,dayKey,FS,AUTH,cssOnce,ST,loadOrders,waLink,isCod}from'./common.js';
 import{readPayment,money,flags,dupUtrs,refundNeeded,PAY_LABEL}from'./payments.js';
+import{toast,confirmBox,av,skel}from'./ui.js';
 const S={rows:[],last:null,done:false,q:'',st:'',pm:'',ps:'',from:'',to:''};
 const PF={...PAY_LABEL,refund:'Refund needed (cancelled, money received)'};
 const badge=(t,c='')=>`<i class="bg ${c}">${esc(t)}</i>`;
 const stB=s=>badge(ST[s]||s||'—',s==='cancelled'?'x':s==='delivered'?'g':'');
 const pyB=o=>{const s=readPayment(o).status;return badge(PAY_LABEL[s],s==='paid'?'g':s==='unknown'?'x':'')};
-const msg=(t,bad)=>{const e=$('#zmsg');if(e){e.className=bad?'er':'ok';e.textContent=t}};
+const msg=(t,bad)=>toast(t,bad?'error':'ok');
 const more=async()=>{const r=await loadOrders(100,S.last);S.rows=S.rows.concat(r.rows);S.last=r.last||S.last;S.done=r.done};
 const hit=o=>{const c=o.customer||{},q=S.q.trim().toLowerCase(),d=toDate(o.createdAt),dk=d?dayKey(d):'',pay=readPayment(o).status;
  if(q&&!(String(o.id).toLowerCase().includes(q)||String(c.name||'').toLowerCase().includes(q)||(q.replace(/\D/g,'').length>=3&&String(c.phone||'').replace(/\D/g,'').includes(q.replace(/\D/g,'')))))return false;
  return(!S.st||o.status===S.st)&&(!S.pm||(isCod(o)?'COD':'UPI')===S.pm)&&(!S.ps||(S.ps==='refund'?refundNeeded(o):pay===S.ps))&&(!S.from||dk>=S.from)&&(!S.to||dk<=S.to)};
 const opts=(m,v)=>Object.entries(m).map(([k,l])=>`<option value="${k}"${v===k?' selected':''}>${esc(l)}</option>`).join('');
 const rowsDraw=()=>{const L=S.rows.filter(hit),cod=L.filter(isCod).length;
- $('#zl').innerHTML=L.length?L.map(o=>{const c=o.customer||{},m=money(o);return`<a href="#" class="ir" data-z="open" data-id="${esc(o.id)}"><span><b>${esc(c.name)}</b><br><span class="mu">${esc(o.id)} · ${esc(ts(o.createdAt))} · ${isCod(o)?'COD':'Prepaid'}</span></span><span class="r">${R(o.total)}${isCod(o)&&readPayment(o).status==='paid'?'<br><span class="mu">Collect '+R(m.balance)+'</span>':''}<br>${stB(o.status)} ${pyB(o)}${refundNeeded(o)?' '+badge('Refund needed','x'):''}</span></a>`}).join(''):'<p class="empty">No matching orders in the loaded set.</p>';
+ $('#zl').innerHTML=L.length?'<div class="lst">'+L.map(o=>{const c=o.customer||{},m=money(o);return`<a href="#" class="ir" data-z="open" data-id="${esc(o.id)}"><span class="rw">${av(c.name)}<span><b>${esc(c.name)}</b><br><span class="mu">${esc(o.id)} · ${esc(ts(o.createdAt))} · ${isCod(o)?'COD':'Prepaid'}</span></span></span><span class="r">${R(o.total)}${isCod(o)&&readPayment(o).status==='paid'?'<br><span class="mu">Collect '+R(m.balance)+'</span>':''}<br>${stB(o.status)} ${pyB(o)}${refundNeeded(o)?' '+badge('Refund needed','x'):''}</span></a>`}).join('')+'</div>':'<p class="empty">No matching orders in the loaded set.</p>';
  $('#zc').textContent=`Showing ${L.length} of ${S.rows.length} loaded orders (COD ${cod} · Prepaid ${L.length-cod}).${S.done?' All orders are loaded.':' Search and filters only cover loaded orders.'}`;
  $('#zm').hidden=S.done};
 export const mount=async(root,ctx)=>{await cssOnce();
- root.innerHTML='<div class="zadm"><p><a href="#" data-go="home">← Dashboard</a></p><h1 class="ttl">Orders</h1><p id="nt" class="mu">Loading…</p></div>';
+ root.innerHTML=`<div class="zadm"><p id="nt" class="mu"></p>${skel(6)}</div>`;
  try{if(!S.rows.length)await more()}catch(e){ctx.fail(e);return}
- root.innerHTML=`<div class="zadm"><p><a href="#" data-go="home">← Dashboard</a></p><h1 class="ttl">Orders</h1><p id="nt" class="mu"></p>
+ root.innerHTML=`<div class="zadm"><p id="nt" class="mu"></p>
  <div class="zf"><input id="zq" type="search" placeholder="Search order ID, name or phone" value="${esc(S.q)}" aria-label="Search orders">
  <select id="zst" aria-label="Status"><option value="">All statuses</option>${opts(ST,S.st)}</select>
  <select id="zpm" aria-label="Payment method"><option value="">COD + Prepaid</option><option value="COD"${S.pm==='COD'?' selected':''}>COD only</option><option value="UPI"${S.pm==='UPI'?' selected':''}>Prepaid (UPI) only</option></select>
@@ -42,7 +43,7 @@ const write=async(o,patch,ev)=>{const f=await FS(),a=await AUTH(),who=a.auth.cur
 export const showOrder=async(root,ctx,o,back)=>{await cssOnce();
  const c=o.customer||{},its=o.items||[],m=money(o),p=readPayment(o),F=flags(o,dupUtrs(S.rows)),done=o.status==='cancelled',paid=p.status==='paid';
  const rw=(k,v,x='')=>`<p class="tot ${x}"><span>${k}</span><b>${v}</b></p>`;
- root.innerHTML=`<div class="zadm"><p><a href="#" data-z="back">← Orders</a></p><div class="inv"><div class="ih"><div><b>${esc(o.id)}</b><br><span class="mu">${esc(ts(o.createdAt))}</span></div><div class="r">${stB(o.status)}<br>${pyB(o)}</div></div>
+ root.innerHTML=`<div class="zadm"><p><a href="#" data-z="back">← Orders</a></p><div class="inv"><div class="ih"><div class="rw">${av(c.name)}<span><b>${esc(o.id)}</b><br><br><span class="mu">${esc(ts(o.createdAt))}</span></span></div><div class="r">${stB(o.status)}<br>${pyB(o)}</div></div>
  <p><b>${esc(c.name)}</b><br>${esc(c.phone)}<br>${esc(c.addr)}<br>Pincode ${esc(c.pin)}${c.land?'<br>Landmark: '+esc(c.land):''}</p>
  <div class="zt"><table><tr><th>Product</th><th>ID</th><th class="r">Qty</th><th class="r">Unit</th></tr>${its.map(x=>`<tr><td>${esc(x.name)}${x.variant?' ('+esc(x.variant)+')':''}</td><td>${esc(x.id)}</td><td class="r">${N(x.qty)}</td><td class="r">${R(x.price)}</td></tr>`).join('')}</table></div>
  ${rw('Goods (after discount)',R(m.goods))}${m.discount?rw('Discount'+(o.coupon?' ('+esc(o.coupon)+')':''),'−'+R(m.discount)):''}${rw('Delivery',m.deliveryFree?'Free':R(m.delivery))}${m.codCharge?rw('COD booking charge',R(m.codCharge)):''}${rw('Total',R(m.total),'big')}</div>
@@ -52,7 +53,7 @@ export const showOrder=async(root,ctx,o,back)=>{await cssOnce();
  <p class="mu">Verification: ${p.verifiedBy||p.verifiedSource?esc([p.verifiedBy,p.verifiedSource].filter(Boolean).join(' · ')):'—'}${p.mailTs?' · mail time '+esc(ts(p.mailTs)):''}</p>
  <p class="act"><button class="btn o" data-z="pay">Open in Payments</button></p></div>
  ${F.length?`<div class="inv zw"><h3>Checks (warnings only)</h3><ul>${F.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
- <p id="nt" class="mu"></p><p id="zmsg"></p>
+ <p id="nt" class="mu"></p>
  <div class="inv fm"><h3>Update</h3><label>Status<select id="zs"${done?' disabled':''}>${opts(ST,o.status)}</select></label><label>Note (saved in history, max 500 characters)<input id="zn" maxlength="500"></label>
  <p class="act"><button class="btn" data-z="st"${done?' disabled':''}>Update status</button><button class="btn o" data-z="note">Save note only</button></p>${o.adminNote?`<p class="mu">Latest admin note: ${esc(o.adminNote)}</p>`:''}</div>
  <p class="act">${o.invoiceNo?`<a href="#" class="btn o" data-go="view" data-n="${esc(o.invoiceNo)}">Invoice ${esc(o.invoiceNo)} / PDF</a>`:!done&&p.status!=='refunded'?'<button class="btn o" data-z="inv">Create invoice</button>':''}<a class="btn o" href="${waLink(c.phone,`Hi ${c.name||''}, this is Zayumi Jewels about your order ${o.id}.`)}" target="_blank" rel="noopener">WhatsApp customer</a></p>
@@ -62,7 +63,7 @@ export const showOrder=async(root,ctx,o,back)=>{await cssOnce();
   if(z==='back')return back();if(z==='inv')return ctx.createInvoice(o);if(z==='pay')return ctx.open('payqueue',{find:o.id});
   const to=$('#zs').value;
   try{if(z==='st'){if(to===o.status){msg('Choose a different status.',1);return}
-    if(to==='cancelled'&&!confirm(paid?`Money was received (${R(m.paid)} paid online). Cancelling does NOT refund it and does not change the payment status. You must refund the customer yourself afterwards. Cancel this order?`:'Mark this order as cancelled? Cancelled orders cannot be reopened.'))return;
+    if(to==='cancelled'&&!await confirmBox({title:'Cancel this order?',text:paid?`Money was received (${R(m.paid)} paid online). Cancelling does NOT refund it and does not change the payment status. You must refund the customer yourself afterwards.`:'Cancelled orders cannot be reopened.',okText:'Cancel order',cancelText:'Keep order',danger:true}))return;
     t.disabled=true;await write(o,{status:to},{type:'status',from:o.status,to,...(note?{note}:{})});o.status=to;const r=S.rows.find(x=>x.id===o.id);if(r)r.status=to}
    if(z==='note'){if(!note){msg('Type a note first.',1);return}t.disabled=true;await write(o,{adminNote:note},{type:'note',note});o.adminNote=note}
    await showOrder(root,ctx,o,back);msg('Saved.')}
