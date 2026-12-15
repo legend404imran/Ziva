@@ -16,7 +16,8 @@ const sTxt=p=>oos(p)?'Out of Stock':p.stock<=5?`Only ${p.stock} Left`:'In Stock'
 const pimg=(p,v)=>{const x=(p.variants||[]).find(z=>z.name===v);return x&&x.images&&x.images.length?x.images:p.images};
 const v0=p=>(p.variants&&p.variants[0]||{}).name||'';
 const wa=t=>`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`,nm=p=>wa(`Hi Zayumi Jewels, please notify me when "${p.name}" (ID: ${p.id}) is back in stock.`);
-const img=(s,a='',f='')=>`<img src="${esc(s)}" alt="${esc(a)}"${f&&f!==s?` data-fb="${esc(f)}"`:''} loading="lazy">`;
+const cld=s=>/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/[^/]/.test(s)&&!/\/upload\/[a-z]_/.test(s)?s.replace('/image/upload/','/image/upload/f_auto,q_auto,w_900/'):s;
+const img=(s,a='',f='')=>`<img src="${esc(cld(s))}" alt="${esc(a)}"${f&&f!==s?` data-fb="${esc(f)}"`:''} loading="lazy">`;
 const cats=()=>[...new Set(P.map(p=>p.category))];
 const lines=()=>cart.map(l=>({...l,p:pid(l.id)})).filter(l=>l.p);
 let CP=[],cpn=ls('zayumi_coupon',''),cpErr='';
@@ -96,7 +97,7 @@ const payErr=e=>{if(R().p[0]!=='pay')return;if(e.status===403||e.status===404){z
  if(!$('#app .pe')){$('#app').innerHTML=`<div class="wrap narrow empty"><h1 class="ttl">Checking payment…</h1><p class="er pe" role="alert">${esc(e.message)}</p><p style="margin:18px 0"><button class="btn" id="rt">Try again</button></p></div>`;$('#rt').onclick=payPoll}else $('#app .pe').textContent=e.message};
 const payPoll=async()=>{if(!zp)return;try{payRender(await api('payment_status',{paymentId:zp.paymentId,token:zp.token}))}catch(e){payErr(e)}};
 const payV=()=>{if(!zp||!zp.paymentId){location.hash='#/cart';return}$('#app').innerHTML='<div class="wrap narrow empty"><p>Loading your payment…</p></div>';payPoll()};
-const payRetry=async()=>{try{const d=await api('create_payment',{idem:newKey(),orderId:zp.orderId,token:zp.token});zsave({paymentId:d.paymentId,utr:''});lastSig='';payRender(d)}catch(e){const x=$('#er');if(x)x.textContent=e.message;else alert(e.message)}};
+const payRetry=async()=>{try{const d=await api('create_payment',{idem:newKey(),orderId:zp.orderId,token:zp.token});zsave({paymentId:d.paymentId,utr:''});lastSig='';payRender(d)}catch(e){const x=$('#er');if(x)x.textContent=e.message;else toast(e.message)}};
 const payRender=v=>{if(R().p[0]!=='pay')return;const st=v.status,want=st==='pending'||st==='verification_required';
  if(!want&&pt){clearInterval(pt);pt=null}if(want&&!pt)pt=setInterval(payPoll,st==='pending'?6000:20000);
  const sig=st+'|'+v.reason+'|'+v.utrLast4;if(sig===lastSig)return;lastSig=sig;if(ct){clearInterval(ct);ct=null}scrollTo(0,0);
@@ -113,7 +114,10 @@ const payRender=v=>{if(R().p[0]!=='pay')return;const st=v.status,want=st==='pend
  else h=`${H(st==='failed'?'Payment not completed':v.reason==='expired'?'Payment session expired':'Payment cancelled')}<p style="margin:12px 0">${st==='failed'?'This payment attempt did not go through, and no order was placed.':v.reason==='expired'?'This payment session expired and no order was placed.':'You cancelled this payment. No order was placed.'} If money was deducted from your account, your bank normally returns it within a few working days, or message us on WhatsApp with your Order ID.</p><p class="er" id="er" role="alert"></p><p><button class="btn" id="rty">Try payment again</button> <a class="btn o" href="#/cart">Back to cart</a></p><p class="mu" style="margin-top:12px">Paid but see this message? Enter your UTR / Transaction ID:</p>${v.reason==='expired'?utrForm:''}<p><a href="${waHelp(v,'I need help with my payment.')}" target="_blank" rel="noopener">Message us on WhatsApp</a></p>`;
  $('#app').innerHTML=`<div class="wrap narrow">${h}${st==='initiated'?'':det(v)}</div>`;
  const uf=$('#uf');if(uf)uf.onsubmit=async e=>{e.preventDefault();const u=e.target.utr.value.replace(/\s/g,'').toUpperCase(),er=$('#er');if(!/^(\d{12}|[A-Z]{2,8}\d{8,16})$/.test(u)){er.textContent='Please enter the 12-digit UTR, or the Transaction ID (like FMPIB1234567890) from your UPI app.';return}const b=e.target.querySelector('button');b.disabled=true;er.textContent='';try{zsave({utr:u});payRender(await api('submit_utr',{paymentId:zp.paymentId,token:zp.token,utr:u}))}catch(x){er.textContent=x.message;b.disabled=false}};
- const cx=(r)=>async()=>{if(r==='user_cancelled'&&!confirm('Cancel this payment?'))return;try{payRender(await api('cancel_payment',{paymentId:zp.paymentId,token:zp.token,reason:r}))}catch(x){alert(x.message)}};
+ const zok=(t,y,n)=>new Promise(res=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(42,36,29,.5);display:grid;place-items:center;padding:20px';
+  d.innerHTML=`<div role="dialog" aria-modal="true" style="background:var(--iv);border-radius:var(--r);padding:22px;width:min(92vw,360px);display:grid;gap:10px"><h3 style="font-size:22px">${esc(t)}</h3><button class="btn" data-k="y">${esc(y)}</button><button class="btn o" data-k="n">${esc(n)}</button></div>`;
+  d.onclick=e=>{const b=e.target.closest('[data-k]');if(b||e.target===d){d.remove();res(!!b&&b.dataset.k==='y')}};document.body.appendChild(d);d.querySelector('[data-k=n]').focus()});
+ const cx=(r)=>async()=>{if(r==='user_cancelled'&&!await zok('Cancel this payment?','Yes, cancel','No, keep paying'))return;try{payRender(await api('cancel_payment',{paymentId:zp.paymentId,token:zp.token,reason:r}))}catch(x){toast(x.message)}};
  if($('#pcx'))$('#pcx').onclick=cx('user_cancelled');if($('#pfl'))$('#pfl').onclick=cx('payment_failed');if($('#rf'))$('#rf').onclick=payPoll;if($('#rty'))$('#rty').onclick=payRetry;
  if(st==='initiated'){const tick=()=>{const el=$('#cd');if(!el)return;const left=v.expiresTs-(v.serverTs+Math.floor((Date.now()-t0)/1000));el.textContent=left>0?`Complete payment within ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} min.`:'Payment window ended. If you have already paid, enter your transaction ID above.'},t0=Date.now();tick();ct=setInterval(tick,1000)}};
 const R=()=>{const[a,b]=(location.hash.slice(1)||'/').split('?');return{p:a.split('/').filter(Boolean).map(decodeURIComponent),q:Object.fromEntries(new URLSearchParams(b||''))}};
@@ -187,8 +191,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
  const J=async u=>{let r;try{r=await fetch(u,{cache:'no-cache'})}catch{throw new Error(u+' — network error. Check your connection.')}
   if(!r.ok)throw new Error(`${u} — file not found (HTTP ${r.status}). Check the file name and folder.`);
   const t=await r.text();try{return JSON.parse(t)}catch(e){const m=/position (\d+)/.exec(e.message),q=m?+m[1]:-1,ln=q>=0?t.slice(0,q).split('\n').length:0;throw new Error(`${u} — invalid JSON${ln?` near line ${ln}: ${t.split('\n')[ln-1].trim().slice(0,70)}`:''}. Check commas and quotes.`)}};
+ // Live catalogue from the admin panel (Firestore docs catalog/products|coupons|settings). Public read; cached by version `v`
+ // so a normal visit costs one tiny request. Any failure -> null -> the static data/*.json files are used.
+ const FSU='https://firestore.googleapis.com/v1/projects/zayumi-87d5f/databases/(default)/documents/catalog/',FSK='AIzaSyBkPQlcfAWgyjbM3z_WPufZxsg5fnemwEo';
+ const fv=v=>{if(!v)return null;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return+v.integerValue;if('doubleValue'in v)return v.doubleValue;if('booleanValue'in v)return v.booleanValue;if('timestampValue'in v)return v.timestampValue;
+  if('arrayValue'in v)return(v.arrayValue.values||[]).map(fv);if('mapValue'in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fv(f[k]);return o}return null};
+ const fget=async(n,q)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),4500);try{const r=await fetch(FSU+n+'?key='+FSK+(q||''),{signal:c.signal,cache:'no-store'});if(!r.ok)return null;const j=await r.json(),o={};for(const k in(j.fields||{}))o[k]=fv(j.fields[k]);return o}catch{return null}finally{clearTimeout(t)}};
+ const cget=async n=>{let c=null;try{c=JSON.parse(localStorage.getItem('zayumi_cat_'+n))}catch{}
+  const h=await fget(n,'&mask.fieldPaths=v');if(!h)return c&&c.d?c.d:null;if(c&&c.d&&c.v===h.v)return c.d;
+  const d=await fget(n);if(d){try{localStorage.setItem('zayumi_cat_'+n,JSON.stringify({v:d.v,d}))}catch{}return d}return c&&c.d?c.d:null};
+ const CG=Promise.all([cget('settings'),cget('products'),cget('coupons')]);
  try{C=await J('data/config.json');C={freeDelivery:{prepaid:699,cod:699},deliveryCharge:59,codCharge:0,payApi:'',deliveryEstimate:'5–7 business days',whatsapp:'',upiId:'',upiQr:'',email:'',instagram:'#',youtube:'#',...C};C.freeDelivery={prepaid:399,cod:599,...C.freeDelivery};
-  const d=await J('data/products.json');if(!d||!Array.isArray(d.products))throw new Error('data/products.json — the "products" list is missing.');
+  const[CS,CPR,CCP]=await CG;window.__catalog={settings:!!CS,products:!!(CPR&&CPR.products&&CPR.products.length),coupons:!!CCP};
+  if(CS){for(const k of['deliveryCharge','codCharge','deliveryEstimate','whatsapp','email','instagram','youtube'])if(CS[k]!==undefined&&CS[k]!==null&&CS[k]!=='')C[k]=CS[k];if(CS.freeDelivery&&typeof CS.freeDelivery==='object')C.freeDelivery={...C.freeDelivery,...CS.freeDelivery}}
+  let d=CPR&&Array.isArray(CPR.products)&&CPR.products.length?CPR:await J('data/products.json');if(!d||!Array.isArray(d.products))throw new Error('data/products.json — the "products" list is missing.');
   const num=x=>{const n=parseFloat(String(x??'').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
   P=d.products.filter(p=>p&&p.id&&p.name).map(p=>({...p,id:String(p.id),category:p.category||'Others',description:p.description||'',mrp:num(p.mrp),price:num(p.price),stock:num(p.stock),images:Array.isArray(p.images)&&p.images.length?p.images.map(String):[`assets/products/${p.id}-1.jpg`],variants:(Array.isArray(p.variants)?p.variants:[]).filter(v=>v&&v.name),material:p.material||'',colour:p.colour||'',care:p.care||'',sku:p.sku||''}))}
  catch(e){$('#app').innerHTML=`<div class="wrap empty"><p>Unable to load the catalogue.</p><p class="mu" style="margin:10px 0 16px;word-break:break-word">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Retry</button></div>`;return}
@@ -196,7 +212,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
  try{const f=await J('data/faqs.json');FC=Array.isArray(f.categories)?f.categories:[];FQ=(f.faqs||[]).filter(x=>x&&x.q&&x.a).map(x=>({...x,id:String(x.id||x.q).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),category:x.category||'General'}))}catch{FQ=[];FC=[]}
  const ct=$('.fl a[href="contact.html"]');if(FQ.length&&ct&&!$('.fl a[href="faq.html"]'))ct.insertAdjacentHTML('afterend','<a href="faq.html">FAQ</a>');
  const cn=$('link[rel=canonical]');if(cn)cn.href=location.origin+location.pathname.replace(/index\.html$/,'')
- cart=cart.filter(l=>pid(l.id)&&!oos(pid(l.id))).map(l=>({...l,q:Math.min(l.q,pid(l.id).stock)}));wish=wish.filter(id=>pid(id));try{CP=(await(await fetch('data/coupons.json')).json()).coupons||[]}catch{CP=[]}if(cpn&&!fcp(cpn)){cpn='';sv('zayumi_coupon','')}flushPend();
+ cart=cart.filter(l=>pid(l.id)&&!oos(pid(l.id))).map(l=>({...l,q:Math.min(l.q,pid(l.id).stock)}));wish=wish.filter(id=>pid(id));try{const cc=(await CG)[2];CP=cc&&Array.isArray(cc.coupons)?cc.coupons:(await(await fetch('data/coupons.json')).json()).coupons||[]}catch{CP=[]}if(cpn&&!fcp(cpn)){cpn='';sv('zayumi_coupon','')}flushPend();
  $('#soc').innerHTML=`<a href="${esc(C.instagram)}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a><a href="${esc(C.youtube)}" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg></a>`;
  sync();render();addEventListener('hashchange',render);
  import('./account-ui.js').then(m=>m.bootAccountSession(u=>{CU=u;accNav()})).catch(()=>{});
