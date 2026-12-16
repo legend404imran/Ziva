@@ -285,6 +285,8 @@
   font-size: .85rem;
 }
 .zj-acc-quicklinks a { color: var(--gd, #b8964e); text-decoration: underline; }
+.zj-acc-quicklinks-disabled { color: var(--mu, #786f5c); opacity: .6; cursor: default; }
+.zj-acc-quicklinks-disabled small { font-size: .78em; }
 
 .zj-acc-addr {
   position: relative;
