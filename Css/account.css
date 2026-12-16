@@ -313,3 +313,68 @@
 .zj-acc-addr-actions { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
 .zj-acc-addr-actions .zj-acc-link-btn { margin-left: 0; font-size: .8rem; }
 .zj-acc-link-btn--danger { color: #c0392b; }
+
+/* Phase 2 — My Orders */
+.zj-ord-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: rgba(0,0,0,.03);
+  border: 1px solid var(--ln, #e6ddc9);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  min-height: 48px;
+}
+.zj-ord-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.zj-ord-id { font-weight: 700; color: var(--tx, #241f17); font-size: .92rem; }
+.zj-ord-date { margin: 0 0 4px; font-size: .78rem; color: var(--mu, #786f5c); }
+.zj-ord-pay { margin: 0 0 6px; font-size: .82rem; color: var(--mu, #786f5c); }
+.zj-ord-total { margin: 0; font-size: 1rem; font-weight: 700; color: var(--tx, #241f17); }
+
+.zj-ord-badge {
+  font-size: .64rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--mu, #786f5c);
+  white-space: nowrap;
+}
+.zj-ord-badge--new, .zj-ord-badge--confirmed { background: #8a7a3f; }
+.zj-ord-badge--packed, .zj-ord-badge--shipped { background: var(--gd, #b8964e); }
+.zj-ord-badge--delivered { background: #2e9e52; }
+.zj-ord-badge--invoiced { background: #567; }
+.zj-ord-badge--cancelled, .zj-ord-badge--refunded { background: #c0392b; }
+
+.zj-ord-detail-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.zj-ord-subhead { font-size: .95rem; margin: 20px 0 8px; color: var(--tx, #241f17); }
+
+.zj-ord-status { font-size: .9rem; font-weight: 600; color: var(--tx, #241f17); }
+.zj-ord-status--cancelled { color: #c0392b; }
+
+.zj-ord-timeline { display: flex; justify-content: space-between; margin: 10px 0 4px; }
+.zj-ord-step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; position: relative; }
+.zj-ord-step::before {
+  content: ''; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px;
+  background: var(--ln, #e6ddc9); z-index: 0;
+}
+.zj-ord-step:first-child::before { display: none; }
+.zj-ord-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ln, #e6ddc9); z-index: 1; }
+.zj-ord-step--done .zj-ord-dot { background: var(--gd, #b8964e); }
+.zj-ord-step--done::before { background: var(--gd, #b8964e); }
+.zj-ord-steplabel { font-size: .62rem; color: var(--mu, #786f5c); text-align: center; }
+.zj-ord-step--done .zj-ord-steplabel { color: var(--tx, #241f17); font-weight: 600; }
+
+.zj-ord-items { display: flex; flex-direction: column; gap: 10px; }
+.zj-ord-item-row { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; color: var(--tx, #241f17); }
+.zj-ord-item-row small { color: var(--mu, #786f5c); }
+
+.zj-ord-money p { display: flex; justify-content: space-between; margin: 6px 0; font-size: .88rem; color: var(--mu, #786f5c); }
+.zj-ord-money-total { font-size: 1rem !important; font-weight: 700; color: var(--tx, #241f17) !important; border-top: 1px solid var(--ln, #e6ddc9); padding-top: 8px; margin-top: 8px !important; }
+.zj-ord-addr { font-size: .9rem; color: var(--tx, #241f17); line-height: 1.6; }
