@@ -73,7 +73,18 @@ const chk=()=>{if(!lines().length){location.hash='#/cart';return}
  $$('[name=pay]').forEach(x=>x.onchange=u);u();
  $('#cf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));fm={name:d.name.trim(),phone:d.phone.replace(/[\s-]/g,''),addr:d.addr.trim(),pin:d.pin.trim(),land:d.land.trim()};
   const er=!/^[\p{L} .'-]{2,60}$/u.test(fm.name)?'Please enter your full name.':!/^(\+?91)?[6-9]\d{9}$/.test(fm.phone)?'Please enter a valid 10-digit WhatsApp number.':fm.addr.length<10?'Please enter your full delivery address.':!/^[1-9]\d{5}$/.test(fm.pin)?'Please enter a valid 6-digit pincode.':pay==='COD'&&!(+C.codCharge>0)?'Cash on Delivery is not available right now. Please choose Prepaid.':'';
-  $('#er').textContent=er;if(!er){sv('zayumi_cust',fm);review()}}};
+  $('#er').textContent=er;if(!er){sv('zayumi_cust',fm);review()}};
+ /* Logged-in customer prefill (Phase 3). Non-blocking, fills only EMPTY
+    fields (never overwrites anything already typed/cached), and is a
+    total no-op for guests. Does not touch validation, submit, or payment. */
+ (async()=>{try{
+   const m=await import('./account-ui.js'),user=await m.getCurrentCustomer();if(!user)return;
+   const cu=await import('./customer-auth.js'),res=await cu.getCustomerProfile(user.uid);if(!res.ok)return;
+   const p=res.profile,def=(p.addresses||[]).find(x=>x.isDefault)||(p.addresses||[])[0],f=$('#cf');if(!f)return;
+   if(p.name&&!f.name.value)f.name.value=p.name;
+   if(p.phone&&!f.phone.value)f.phone.value=p.phone;
+   if(def){if(!f.addr.value)f.addr.value=def.addr||'';if(!f.pin.value)f.pin.value=def.pin||'';if(!f.land.value)f.land.value=def.land||''}
+ }catch(_){/* guest checkout must never be affected by this failing */}})()};
 /* ===== Zayumi payment flow (server-verified) ===== */
 let IDEM='',zp=ls('zayumi_pay',null),pt=null,ct=null,lastSig='';
 const stopPoll=()=>{if(pt){clearInterval(pt);pt=null}if(ct){clearInterval(ct);ct=null}lastSig=''};

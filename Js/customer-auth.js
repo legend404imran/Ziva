@@ -15,6 +15,10 @@
 import { authx, fire } from './firebase.js';
 
 // ---- Errors: map raw Firebase codes to short, customer-facing English ----
+function normEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
 function friendlyError(err) {
   const code = (err && err.code) || '';
   const MAP = {
@@ -27,7 +31,7 @@ function friendlyError(err) {
     'auth/too-many-requests': 'Too many attempts. Please wait a bit and try again.',
     'auth/network-request-failed': 'Network error. Please check your connection and try again.'
   };
-  return MAP[code] || (err && err.message) || 'Something went wrong. Please try again.';
+  return MAP[code] || 'Something went wrong. Please try again.';
 }
 
 // ---- Registration -------------------------------------------------------
@@ -37,6 +41,7 @@ function friendlyError(err) {
 // never claims something succeeded when it did not, and never leaves the
 // customer stuck because of a partial failure.
 export async function registerCustomer({ name, email, phone, password }) {
+  email = normEmail(email);
   let user;
   try {
     const a = await authx();
@@ -115,6 +120,7 @@ export async function ensureCustomerProfile(user, fallback = {}) {
 // not as a login failure, since the customer is correctly authenticated
 // either way.
 export async function loginCustomer({ email, password }) {
+  email = normEmail(email);
   try {
     const a = await authx();
     const cred = await a.signInWithEmailAndPassword(a.auth, email, password);
@@ -156,11 +162,16 @@ export async function resendVerificationEmail() {
 export async function sendPasswordReset({ email }) {
   try {
     const a = await authx();
-    await a.sendPasswordResetEmail(a.auth, email);
-    return { ok: true };
+    await a.sendPasswordResetEmail(a.auth, normEmail(email));
   } catch (err) {
-    return { ok: false, error: friendlyError(err) };
+    // Deliberately swallow auth/user-not-found (and invalid-email) so the
+    // response never reveals whether an account exists for this address.
+    const code = (err && err.code) || '';
+    if (code !== 'auth/user-not-found') {
+      return { ok: false, error: friendlyError(err) };
+    }
   }
+  return { ok: true };
 }
 
 // ---- Profile read/update (Phase 3) -------------------------------------
@@ -182,6 +193,20 @@ export async function updateCustomerProfile(uid, { name, phone }) {
     if (name !== undefined) patch.name = name;
     if (phone !== undefined) patch.phone = phone;
     await updateDoc(doc(db, 'customers', uid), patch);
+
+    // Also keep Firebase Auth's displayName in sync — the account
+    // dashboard reads user.displayName (from Auth), while this function
+    // writes to the Firestore profile. Without this, a saved name never
+    // showed up on "My Account" until a fresh login.
+    if (name !== undefined) {
+      try {
+        const a = await authx();
+        if (a.auth.currentUser && a.auth.currentUser.uid === uid) {
+          await a.updateProfile(a.auth.currentUser, { displayName: name });
+        }
+      } catch (_) { /* non-fatal — Firestore save already succeeded */ }
+    }
+
     return { ok: true };
   } catch (err) {
     return { ok: false, error: friendlyError(err) };
@@ -194,6 +219,9 @@ export async function updateCustomerProfile(uid, { name, phone }) {
 // pin, land, isDefault). Max 10, enforced both here and in the rules.
 const MAX_ADDRESSES = 10;
 
+const ADDR_PHONE_RE = /^(\+?91)?[6-9]\d{9}$/;
+const ADDR_PIN_RE = /^\d{6}$/;
+
 function cleanAddress(a) {
   return {
     label: a.label || '',
@@ -205,11 +233,24 @@ function cleanAddress(a) {
     isDefault: !!a.isDefault
   };
 }
+
+// Returns an error string, or null if the address is valid. Checked here
+// (not only in the form) so addAddress/updateAddress never save bad data
+// even if called from somewhere other than the Phase 3 UI form.
+function validateAddressInput(a) {
+  if (!a.name || !String(a.name).trim()) return 'Please enter a name for this address.';
+  if (!a.addr || !String(a.addr).trim()) return 'Please enter the address.';
+  if (!a.phone || !ADDR_PHONE_RE.test(String(a.phone).replace(/[\s-]/g, ''))) return 'Please enter a valid 10-digit Indian mobile number.';
+  if (!a.pin || !ADDR_PIN_RE.test(String(a.pin).trim())) return 'Please enter a valid 6-digit pincode.';
+  return null;
+}
 function enforceSingleDefault(list, defaultIdx) {
   return list.map((a, i) => (i === defaultIdx ? a : { ...a, isDefault: false }));
 }
 
 export async function addAddress(uid, address) {
+  const invalid = validateAddressInput(address);
+  if (invalid) return { ok: false, error: invalid };
   try {
     const { db, doc, getDoc, updateDoc } = await fire();
     const ref = doc(db, 'customers', uid);
@@ -227,6 +268,8 @@ export async function addAddress(uid, address) {
 }
 
 export async function updateAddress(uid, index, address) {
+  const invalid = validateAddressInput(address);
+  if (invalid) return { ok: false, error: invalid };
   try {
     const { db, doc, getDoc, updateDoc } = await fire();
     const ref = doc(db, 'customers', uid);

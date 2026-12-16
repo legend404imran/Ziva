@@ -258,6 +258,7 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue, on
       <div class="zj-acc-quicklinks">
         <a href="#" data-go="profile">Edit Profile</a>
         <a href="#" data-go="addresses">Saved Addresses</a>
+        <span class="zj-acc-quicklinks-disabled" title="Coming soon">My Orders <small>(Coming soon)</small></span>
       </div>
       <button type="button" class="zj-acc-btn" data-continue>Continue Shopping</button>
       <button type="button" class="zj-acc-btn zj-acc-btn--outline" data-logout>Log out</button>
