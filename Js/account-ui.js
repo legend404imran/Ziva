@@ -27,6 +27,7 @@ import {
   deleteAddress,
   setDefaultAddress
 } from './customer-auth.js';
+import { fetchMyOrders, fetchMyOrder } from './orders-api.js';
 
 // ---- tiny local helpers (self-contained — no dependency on app.js internals) ----
 function esc(s) {
@@ -238,7 +239,7 @@ export function renderForgotPassword(container, { onGoToLogin } = {}) {
 // =======================================================================
 // ACCOUNT HOME (logged-in view: verification banner + logout)
 // =======================================================================
-export function renderAccountHome(container, user, { onLoggedOut, onContinue, onEditProfile, onManageAddresses } = {}) {
+export function renderAccountHome(container, user, { onLoggedOut, onContinue, onEditProfile, onManageAddresses, onManageOrders } = {}) {
   const verified = !!user.emailVerified;
   const initial = esc(((user.displayName || user.email || '?').trim().charAt(0) || '?').toUpperCase());
   container.innerHTML = `
@@ -256,14 +257,15 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue, on
         </div>`}
       <div class="zj-acc-status" hidden data-resend-status></div>
       <div class="zj-acc-quicklinks">
+        <a href="#" data-go="orders">My Orders</a>
         <a href="#" data-go="profile">Edit Profile</a>
         <a href="#" data-go="addresses">Saved Addresses</a>
-        <span class="zj-acc-quicklinks-disabled" title="Coming soon">My Orders <small>(Coming soon)</small></span>
       </div>
       <button type="button" class="zj-acc-btn" data-continue>Continue Shopping</button>
       <button type="button" class="zj-acc-btn zj-acc-btn--outline" data-logout>Log out</button>
     </div>`;
 
+  container.querySelector('[data-go="orders"]').addEventListener('click', e => { e.preventDefault(); onManageOrders && onManageOrders(); });
   container.querySelector('[data-go="profile"]').addEventListener('click', e => { e.preventDefault(); onEditProfile && onEditProfile(); });
   container.querySelector('[data-go="addresses"]').addEventListener('click', e => { e.preventDefault(); onManageAddresses && onManageAddresses(); });
 
@@ -504,4 +506,133 @@ export function renderAddressForm(container, { index = null, address = null, onS
     if (!res.ok) return statusBox(status, res.error, 'error');
     onSaved && onSaved();
   });
+}
+
+// =======================================================================
+// MY ORDERS (Phase 2) — list + detail
+// =======================================================================
+function rupee(n) {
+  return '₹' + Number(n || 0).toLocaleString('en-IN');
+}
+function fmtDate(ts) {
+  if (!ts) return '—';
+  return new Date(ts * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+// Exact enum from firestore.rules (orders/update): new, confirmed, packed,
+// shipped, delivered, invoiced, cancelled. The 5-step timeline below covers
+// the shipment journey; 'invoiced' and 'cancelled' are shown as a plain
+// badge/banner instead since they aren't a sequential shipment stage.
+const ORDER_STATUS_STEPS = ['new', 'confirmed', 'packed', 'shipped', 'delivered'];
+const ORDER_STATUS_LABEL = { new: 'New', confirmed: 'Confirmed', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', invoiced: 'Invoiced', cancelled: 'Cancelled' };
+function statusLabel(s) { return ORDER_STATUS_LABEL[s] || (s || 'New'); }
+
+function statusBlockHTML(status) {
+  if (status === 'cancelled') return `<p class="zj-ord-status zj-ord-status--cancelled">Cancelled</p>`;
+  const idx = ORDER_STATUS_STEPS.indexOf(status);
+  if (idx === -1) return `<p class="zj-ord-status">${esc(statusLabel(status))}</p>`;
+  return `<div class="zj-ord-timeline">${ORDER_STATUS_STEPS.map((s, i) => `
+    <div class="zj-ord-step${i <= idx ? ' zj-ord-step--done' : ''}"><span class="zj-ord-dot"></span><span class="zj-ord-steplabel">${esc(statusLabel(s))}</span></div>`).join('')}</div>`;
+}
+
+function orderCardHTML(o) {
+  const payLine = (o.pay === 'COD' && o.balanceDue > 0)
+    ? `Paid online ${rupee(o.onlinePaid)} · Pay ${rupee(o.balanceDue)} on delivery`
+    : `Paid online ${rupee(o.onlinePaid)}`;
+  return `
+    <button type="button" class="zj-ord-card" data-oid="${esc(o.orderId)}">
+      <div class="zj-ord-card-top">
+        <span class="zj-ord-id">${esc(o.orderId)}</span>
+        <span class="zj-ord-badge zj-ord-badge--${esc(o.status || 'new')}">${esc(statusLabel(o.status))}</span>
+      </div>
+      <p class="zj-ord-date">${esc(fmtDate(o.createdTs))}</p>
+      <p class="zj-ord-pay">${esc(payLine)}${o.paymentStatus === 'refunded' ? ' <strong>· Refunded</strong>' : ''}</p>
+      <p class="zj-ord-total">${rupee(o.total)}</p>
+    </button>`;
+}
+
+export function renderMyOrders(container, payApi, { onOpenOrder, onShopNow, onBack } = {}) {
+  container.innerHTML = `
+    <div class="zj-acc-card">
+      <h2 class="zj-acc-title">My Orders</h2>
+      <div data-body><p class="zj-acc-switch zj-acc-muted">Loading your orders…</p></div>
+      <p class="zj-acc-switch"><a href="#" data-go="back">Back to My Account</a></p>
+    </div>`;
+  const body = container.querySelector('[data-body]');
+  container.querySelector('[data-go="back"]').addEventListener('click', e => { e.preventDefault(); onBack && onBack(); });
+
+  async function load() {
+    body.innerHTML = '<p class="zj-acc-switch zj-acc-muted">Loading your orders…</p>';
+    const res = await fetchMyOrders(payApi);
+    if (!res.ok) {
+      if (res.error === 'login_required') {
+        body.innerHTML = '<div class="zj-acc-status zj-acc-status--info">Please log in again.</div><div data-relogin></div>';
+        renderLogin(body.querySelector('[data-relogin]'), { onSuccess: load });
+        return;
+      }
+      body.innerHTML = `<div class="zj-acc-status zj-acc-status--error">${esc(res.message)}</div><button type="button" class="zj-acc-btn zj-acc-btn--outline" data-retry>Retry</button>`;
+      body.querySelector('[data-retry]').addEventListener('click', load);
+      return;
+    }
+    const orders = res.orders || [];
+    if (!orders.length) {
+      body.innerHTML = '<p class="zj-acc-switch zj-acc-muted">No orders yet.</p><button type="button" class="zj-acc-btn" data-shop>Shop Now</button>';
+      body.querySelector('[data-shop]').addEventListener('click', () => onShopNow && onShopNow());
+      return;
+    }
+    body.innerHTML = orders.map(orderCardHTML).join('');
+    body.querySelectorAll('[data-oid]').forEach(btn => btn.addEventListener('click', () => onOpenOrder && onOpenOrder(btn.dataset.oid)));
+  }
+  load();
+}
+
+export function renderOrderDetail(container, payApi, orderId, { onBack } = {}) {
+  container.innerHTML = `
+    <div class="zj-acc-card">
+      <h2 class="zj-acc-title">Order Details</h2>
+      <div data-body><p class="zj-acc-switch zj-acc-muted">Loading…</p></div>
+      <p class="zj-acc-switch"><a href="#" data-go="back">Back to My Orders</a></p>
+    </div>`;
+  const body = container.querySelector('[data-body]');
+  container.querySelector('[data-go="back"]').addEventListener('click', e => { e.preventDefault(); onBack && onBack(); });
+
+  (async () => {
+    const res = await fetchMyOrder(payApi, orderId);
+    if (!res.ok) {
+      if (res.error === 'login_required') {
+        body.innerHTML = '<div class="zj-acc-status zj-acc-status--info">Please log in again.</div><div data-relogin></div>';
+        renderLogin(body.querySelector('[data-relogin]'), { onSuccess: () => renderOrderDetail(container, payApi, orderId, { onBack }) });
+        return;
+      }
+      body.innerHTML = `<div class="zj-acc-status zj-acc-status--error">${esc(res.message)}</div>`;
+      return;
+    }
+    const o = res.order, c = o.customer || {};
+    body.innerHTML = `
+      <div class="zj-ord-detail-top">
+        <span class="zj-ord-id">${esc(o.orderId)}</span>
+        ${o.paymentStatus === 'refunded' ? '<span class="zj-ord-badge zj-ord-badge--refunded">Refunded</span>' : ''}
+      </div>
+      ${statusBlockHTML(o.status)}
+      <h3 class="zj-ord-subhead">Items</h3>
+      <div class="zj-ord-items">
+        ${(o.items || []).map(it => `
+          <div class="zj-ord-item-row">
+            <span>${esc(it.name)}${it.variant ? ' (' + esc(it.variant) + ')' : ''}<br><small>${esc(it.qty)} × ${rupee(it.price)}</small></span>
+            <b>${rupee((it.price || 0) * (it.qty || 0))}</b>
+          </div>`).join('')}
+      </div>
+      <h3 class="zj-ord-subhead">Payment Summary</h3>
+      <div class="zj-ord-money">
+        <p><span>Goods</span><b>${rupee(o.goodsTotal)}</b></p>
+        ${o.discount ? `<p><span>Discount${o.coupon ? ' (' + esc(o.coupon) + ')' : ''}</span><b>−${rupee(o.discount)}</b></p>` : ''}
+        <p><span>Delivery</span><b>${o.deliveryFree ? 'Free' : rupee(o.deliveryCharge)}</b></p>
+        ${o.pay === 'COD' && o.codCharge ? `<p><span>COD booking charge</span><b>${rupee(o.codCharge)}</b></p>` : ''}
+        <p class="zj-ord-money-total"><span>Total</span><b>${rupee(o.total)}</b></p>
+        <p><span>Paid online</span><b>${rupee(o.onlinePaid)}</b></p>
+        <p><span>Balance on delivery</span><b>${rupee(o.balanceDue)}</b></p>
+      </div>
+      <h3 class="zj-ord-subhead">Delivery Address</h3>
+      <p class="zj-ord-addr">${esc(c.name)}<br>${esc(c.phone)}<br>${esc(c.addr)}<br>${c.land ? esc(c.land) + '<br>' : ''}Pincode ${esc(c.pin)}</p>
+    `;
+  })();
 }
