@@ -7,7 +7,8 @@ const S={q:'',cat:'',flt:'all',sort:'new'},PEND={};let T=null,SAVING=false,DOC=n
 const FLAGS=[['available','Available to customers'],['newArrival','New arrival'],['bestSeller','Best seller'],['trending','Trending'],['sale','On sale']];
 const stockB=n=>n<=0?'<i class="bg x">Out of stock</i>':n<=5?`<i class="bg w">Low · ${n}</i>`:`<i class="bg g">In stock · ${n}</i>`;
 const th=p=>{const u=safeSrc((p.images||[])[0]);return u?`<img class="th" src="${esc(u)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="th"></span>'};
-const eff=p=>({...p,...(PEND[p.id]||{})});
+const eff=p=>{const x=PEND[p.id]||{};return{...p,stock:Math.max(0,N(p.stock)+N0(x.dStock)),...('available' in x?{available:x.available}:{})}};
+const N0=v=>+v||0;
 const sizeNote=sz=>sz>CAT.SOFT?`<p class="er">The catalogue is ${Math.round(sz/1024)} KB of the 1024 KB limit. Remove old products or photos soon.</p>`:'';
 const letter=c=>((String(c||'X').match(/[A-Za-z]/)||['X'])[0]).toUpperCase();
 const suggestId=(cat,list)=>{const L=letter(cat),re=new RegExp('^ZJ-'+L+'(\\d+)','i');return 'ZJ-'+L+(Math.max(0,...list.map(p=>(String(p.id).match(re)||[0,0])[1]|0))+1)};
@@ -17,7 +18,7 @@ export const mount=async(root,ctx,arg)=>{document.body.classList.remove('full');
 const first=(root,ctx)=>{root.innerHTML=`<div class="zadm"><div class="card"><h3>Set up your product catalogue</h3><p>Your products currently live in a file on GitHub. Import them once into the cloud so you can add, edit and delete products and photos from this panel.</p><p class="mu">This reads Data/products.json and creates the cloud copy. It never overwrites an existing cloud catalogue.</p><p class="act"><button class="btn" id="imp1">Import current catalogue</button></p></div></div>`;
  $('#imp1').onclick=async e=>{try{await busy(e.target,async()=>{DOC=await CAT.importProducts()},'Importing…');toast(`Imported ${DOC.products.length} products.`,'ok');list(root,ctx)}catch(x){toast(x.message,'error')}}};
 const flush=async root=>{if(SAVING||!Object.keys(PEND).length)return;SAVING=true;const snap={...PEND};for(const k in snap)delete PEND[k];const pill=$('#sv');if(pill)pill.textContent='Saving…';
- try{await CAT.save('products',d=>{for(const id in snap){const p=d.products.find(x=>x.id===id);if(p){Object.assign(p,snap[id]);p.updatedAt=Date.now()}}});DOC=await CAT.read('products');if($('#sv'))$('#sv').textContent='All changes saved'}
+ try{const r=await CAT.save('products',d=>{for(const id in snap){const p=d.products.find(x=>x.id===id),x=snap[id];if(p){if(x.dStock)p.stock=Math.max(0,N(p.stock)+x.dStock);if('available' in x)p.available=x.available;p.updatedAt=Date.now()}}},{retry:true});DOC=r.doc;if(r.retried)toast(CAT.RETRY_MSG,'info',7000);if($('#sv'))$('#sv').textContent='All changes saved'}
  catch(e){Object.assign(PEND,{});toast(e.message,'error');DOC=await CAT.read('products',true).catch(()=>DOC);if($('#sv'))$('#sv').textContent='Not saved'}
  SAVING=false;if(Object.keys(PEND).length)flush(root);if($('#pl'))rows()};
 const rows=()=>{const q=S.q.trim().toLowerCase();let L=DOC.products.map((p,i)=>({...eff(p),_i:i})).filter(p=>(!S.cat||p.category===S.cat)&&(!q||[p.name,p.id,p.sku].some(x=>String(x||'').toLowerCase().includes(q)))
@@ -33,7 +34,7 @@ const list=(root,ctx)=>{document.body.classList.remove('full');const cats=[...ne
   <div class="chips">${[['all','All'],['out','Out of stock'],['low','Low stock'],['hidden','Hidden']].map(([k,l])=>`<button data-z="flt" data-k="${k}" class="${S.flt===k?'on':''}">${l}</button>`).join('')}</div>
   <p class="mu"><span id="pc"></span> · <span id="sv">Changes save automatically</span></p>${sizeNote(CAT.sizeOf({categories:DOC.categories,products:DOC.products}))}<div id="pl"></div><button class="fab" data-z="add" aria-label="Add product">+</button></div>`;
  $('#pq').oninput=e=>{S.q=e.target.value;rows()};$('#pcat').onchange=e=>{S.cat=e.target.value;rows()};$('#pso').onchange=e=>{S.sort=e.target.value;rows()};rows();
- const bump=(id,d)=>{const p=DOC.products.find(x=>x.id===id);if(!p)return;const c=eff(p);PEND[id]={...(PEND[id]||{}),stock:Math.max(0,N(c.stock)+d)};rows();clearTimeout(T);T=setTimeout(()=>flush(root),700);$('#sv').textContent='Saving soon…'};
+ const bump=(id,d)=>{const p=DOC.products.find(x=>x.id===id);if(!p)return;const c=eff(p);if(N(c.stock)+d<0)return;PEND[id]={...(PEND[id]||{}),dStock:N0((PEND[id]||{}).dStock)+d};rows();clearTimeout(T);T=setTimeout(()=>flush(root),700);$('#sv').textContent='Saving soon…'};
  root.onclick=e=>{const t=e.target.closest('[data-z]');if(!t)return;const z=t.dataset.z;
   if(z==='flt'){e.preventDefault();S.flt=t.dataset.k;list(root,ctx)}else if(z==='add'){form(root,ctx,null)}
   else if(z==='edit'){e.preventDefault();form(root,ctx,DOC.products.find(p=>p.id===t.dataset.id))}
@@ -77,9 +78,10 @@ const form=(root,ctx,p0,seed)=>{const isNew=!p0||!!seed,src=seed||p0||{},cats=[.
    if(G.busy()||GV.some(g=>g.busy())){toast('Wait for the photos to finish uploading.','error');return}
    if(N(o.mrp)<N(o.price)&&!await confirmBox({title:'Price is higher than MRP',text:`Selling price ${R(o.price)} is above MRP ${R(o.mrp)}. Save anyway?`,okText:'Save anyway'}))return;
    const prod={...(p0||{}),id:o.id,name:o.name,category:o.category,description:o.description,mrp:+o.mrp,price:+o.price,images:o.images,variants:o.variants,material:o.material,colour:o.colour,care:o.care,sku:o.sku,stock:+o.stock,available:o.available,badge:o.badge,newArrival:o.newArrival,bestSeller:o.bestSeller,trending:o.trending,sale:o.sale};
+   const chg={};if(!isNew)for(const k of Object.keys(prod)){if(JSON.stringify(prod[k])!==JSON.stringify((p0||{})[k]))chg[k]=prod[k]}
    try{const r=await busy(t,()=>CAT.save('products',d=>{const now=Date.now();if(isNew){if(d.products.some(x=>x.id.toLowerCase()===prod.id.toLowerCase()))throw new Error(`Product ID ${prod.id} is already used.`);prod.createdAt=now;prod.updatedAt=now;d.products.push(prod)}
-      else{const i=d.products.findIndex(x=>x.id===prod.id);if(i<0)throw new Error('This product no longer exists in the catalogue.');d.products[i]={...d.products[i],...prod,updatedAt:now}}if(!d.categories.includes(prod.category))d.categories.push(prod.category)}),'Saving…');
-    DOC=r.doc;toast(isNew?'Product added.':'Product saved.','ok');if(r.size>CAT.SOFT)toast(`Catalogue is ${Math.round(r.size/1024)} KB of 1024 KB. Remove old items soon.`,'error');document.body.classList.remove('full');list(root,ctx)}
+      else{const i=d.products.findIndex(x=>x.id===prod.id);if(i<0)throw new Error('This product no longer exists in the catalogue.');d.products[i]={...d.products[i],...chg,updatedAt:now}}if(!d.categories.includes(prod.category))d.categories.push(prod.category)},{retry:true}),'Saving…');
+    DOC=r.doc;toast(isNew?'Product added.':'Product saved.','ok');if(r.retried)toast(CAT.RETRY_MSG,'info',7000);if(r.size>CAT.SOFT)toast(`Catalogue is ${Math.round(r.size/1024)} KB of 1024 KB. Remove old items soon.`,'error');document.body.classList.remove('full');list(root,ctx)}
    catch(x){if(x.conflict){if(await confirmBox({title:'Catalogue changed',text:x.message,okText:'Reload',cancelText:'Stay here'})){DOC=await CAT.read('products',true);document.body.classList.remove('full');list(root,ctx)}}else toast(x.message||String(x),'error')}}};
  root.onchange=async e=>{const t=e.target;if(t.name==='category'&&t.value==='__new'){const v=await promptBox({title:'New category',label:'Category name',okText:'Add',maxLength:40});sync();
    if(v&&!cats.some(c=>c.toLowerCase()===v.toLowerCase())){cats.push(v);F.category=v;if(isNew&&!seed)F.id=suggestId(v,DOC.products)}else if(v)F.category=cats.find(c=>c.toLowerCase()===v.toLowerCase());draw()}
@@ -87,6 +89,6 @@ const form=(root,ctx,p0,seed)=>{const isNew=!p0||!!seed,src=seed||p0||{},cats=[.
  root.oninput=e=>{if(e.target.name==='mrp'||e.target.name==='price')upd()};draw();window.scrollTo(0,0)};
 const del=async(root,ctx,p)=>{const s=sheet(`<p class="ui-p">“${esc(p.name)}” will be removed from the shop. Old orders are not affected, they keep their own copy of the item.</p><div class="ui-stack"><button class="btn o" data-a="hide">Hide instead (keeps it, customers cannot see it)</button><button class="btn d" data-a="del">Delete permanently</button><button class="btn o" data-close>Cancel</button></div>`,{title:'Delete product?',kind:'modal'});
  s.el.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a)return;const act=a.dataset.a;
-  try{await busy(a,()=>CAT.save('products',d=>{const i=d.products.findIndex(x=>x.id===p.id);if(i<0)throw new Error('This product no longer exists.');if(act==='del')d.products.splice(i,1);else{d.products[i].available=false;d.products[i].updatedAt=Date.now()}}),'Working…');
+  try{await busy(a,()=>CAT.save('products',d=>{const i=d.products.findIndex(x=>x.id===p.id);if(i<0)throw new Error('This product no longer exists.');if(act==='del')d.products.splice(i,1);else{d.products[i].available=false;d.products[i].updatedAt=Date.now()}},{retry:true}),'Working…');
    DOC=await CAT.read('products');s.close();toast(act==='del'?'Product deleted.':'Product hidden.','ok');document.body.classList.remove('full');list(root,ctx)}
   catch(x){toast(x.message,'error')}})};

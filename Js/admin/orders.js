@@ -18,6 +18,7 @@ const rowsDraw=()=>{const L=S.rows.filter(hit),cod=L.filter(isCod).length;
  $('#zl').innerHTML=L.length?'<div class="lst">'+L.map(o=>{const c=o.customer||{},m=money(o);return`<a href="#" class="ir" data-z="open" data-id="${esc(o.id)}"><span class="rw">${av(c.name)}<span><b>${esc(c.name)}</b><br><span class="mu">${esc(o.id)} · ${esc(ts(o.createdAt))} · ${isCod(o)?'COD':'Prepaid'}</span></span></span><span class="r">${R(o.total)}${isCod(o)&&readPayment(o).status==='paid'?'<br><span class="mu">Collect '+R(m.balance)+'</span>':''}<br>${stB(o.status)} ${pyB(o)}${refundNeeded(o)?' '+badge('Refund needed','x'):''}</span></a>`}).join('')+'</div>':'<p class="empty">No matching orders in the loaded set.</p>';
  $('#zc').textContent=`Showing ${L.length} of ${S.rows.length} loaded orders (COD ${cod} · Prepaid ${L.length-cod}).${S.done?' All orders are loaded.':' Search and filters only cover loaded orders.'}`;
  $('#zm').hidden=S.done};
+export const preset=o=>Object.assign(S,o);
 export const mount=async(root,ctx)=>{await cssOnce();
  root.innerHTML=`<div class="zadm"><p id="nt" class="mu"></p>${skel(6)}</div>`;
  try{if(!S.rows.length)await more()}catch(e){ctx.fail(e);return}
@@ -56,11 +57,12 @@ export const showOrder=async(root,ctx,o,back)=>{await cssOnce();
  <p id="nt" class="mu"></p>
  <div class="inv fm"><h3>Update</h3><label>Status<select id="zs"${done?' disabled':''}>${opts(ST,o.status)}</select></label><label>Note (saved in history, max 500 characters)<input id="zn" maxlength="500"></label>
  <p class="act"><button class="btn" data-z="st"${done?' disabled':''}>Update status</button><button class="btn o" data-z="note">Save note only</button></p>${o.adminNote?`<p class="mu">Latest admin note: ${esc(o.adminNote)}</p>`:''}</div>
+ <p class="act"><button class="btn o" data-z="slip">Packing slip</button></p>
  <p class="act">${o.invoiceNo?`<a href="#" class="btn o" data-go="view" data-n="${esc(o.invoiceNo)}">Invoice ${esc(o.invoiceNo)} / PDF</a>`:!done&&p.status!=='refunded'?'<button class="btn o" data-z="inv">Create invoice</button>':''}<a class="btn o" href="${waLink(c.phone,`Hi ${c.name||''}, this is Zayumi Jewels about your order ${o.id}.`)}" target="_blank" rel="noopener">WhatsApp customer</a></p>
  <h3>History</h3><div id="zh"><p class="mu">Loading…</p></div></div>`;
  histOf(o.id).then(H=>{$('#zh').innerHTML=H.length?H.map(h=>`<div class="ir"><span>${esc(h.type==='status'?(ST[h.from]||h.from)+' → '+(ST[h.to]||h.to):'Note')}${h.note?'<br><span class="mu">'+esc(h.note)+'</span>':''}</span><span class="mu r">${esc(ts(h.at))}<br>${esc(h.by)}</span></div>`).join(''):'<p class="mu">No history recorded yet.</p>'}).catch(()=>{$('#zh').innerHTML='<p class="er">History could not be loaded.</p>'});
  root.onclick=async e=>{const t=e.target.closest('[data-z]');if(!t)return;e.preventDefault();const z=t.dataset.z,note=$('#zn').value.trim();
-  if(z==='back')return back();if(z==='inv')return ctx.createInvoice(o);if(z==='pay')return ctx.open('payqueue',{find:o.id});
+  if(z==='back')return back();if(z==='slip')return ctx.open('packslip',{order:o,back:()=>showOrder(root,ctx,o,back)});if(z==='inv')return ctx.createInvoice(o);if(z==='pay')return ctx.open('payqueue',{find:o.id});
   const to=$('#zs').value;
   try{if(z==='st'){if(to===o.status){msg('Choose a different status.',1);return}
     if(to==='cancelled'&&!await confirmBox({title:'Cancel this order?',text:paid?`Money was received (${R(m.paid)} paid online). Cancelling does NOT refund it and does not change the payment status. You must refund the customer yourself afterwards.`:'Cancelled orders cannot be reopened.',okText:'Cancel order',cancelText:'Keep order',danger:true}))return;

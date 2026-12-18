@@ -1,40 +1,57 @@
-// Dashboard block on the main admin screen. Every number is labelled either
-// "All-time" (server-side count/sum over the whole collection) or "Loaded sample" (limited window).
-import{esc,N,R,ts,toDate,dayKey,FS,cssOnce,products,ST,BOOKED}from'./common.js';
+// New Home. Period toggle (Today / Weekly / Monthly) works on a LOADED sample (latest orders of the last 30 days).
+// The money split, status donut and alerts are ALL-TIME numbers from server-side aggregates. Every block says which it is.
+import{esc,N,R,ts,toDate,dayKey,FS,cssOnce,ST,BOOKED,loadJson}from'./common.js';
 import{av,skel}from'./ui.js';
-let CACHE=null;
-export const mount=async(_root,ctx,el)=>{if(!el)return;await cssOnce();
- _root.onclick=null;el.onclick=e=>{if(e.target.closest('[data-z=rf]')){e.preventDefault();CACHE=null;mount(_root,ctx,el)}};
- if(CACHE&&Date.now()-CACHE.t<6e4){el.innerHTML=CACHE.h;return}
- el.innerHTML=`<div class="zadm">${skel(3)}</div>`;
- const f=await FS().catch(e=>{ctx.fail(e)});if(!f)return;
- const col=f.collection(f.db,'orders'),pay=f.collection(f.db,'payments'),Q=(...c)=>f.query(col,...c),P=(...c)=>f.query(pay,...c),W=f.where;
+import{spark,bars,donut}from'./charts.js';
+import*as CAT from'./catalog.js';
+const LIMIT=500,TOCOLLECT=['new','confirmed','packed','shipped','invoiced'],PER_L={day:'Today',week:'Weekly',month:'Monthly'};
+let CACHE=null,PER='week';
+const startOf=per=>{const d=new Date();d.setHours(0,0,0,0);if(per==='week')d.setDate(d.getDate()-6);if(per==='month')d.setDate(d.getDate()-29);return d};
+const NB={day:12,week:7,month:30};
+const idx=(per,d)=>per==='day'?Math.floor(d.getHours()/2):Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-startOf(per))/864e5);
+const lab=(per,i)=>per==='day'?`${i*2}h`:dayKey(new Date(startOf(per).getTime()+i*864e5)).slice(5);
+const money=x=>x===null||x===undefined?'<span class="mu">unavailable</span>':R(x);
+const load=async f=>{const col=f.collection(f.db,'orders'),pay=f.collection(f.db,'payments'),Q=(...c)=>f.query(col,...c),P=(...c)=>f.query(pay,...c),W=f.where;
+ const agg=async q=>{try{const r=(await f.getAggregateFromServer(q,{n:f.count(),t:f.sum('total'),o:f.sum('onlinePaid'),b:f.sum('balanceDue')})).data();return{n:N(r.n),t:N(r.t),o:N(r.o),b:N(r.b)}}catch{return null}};
  const cnt=async q=>{try{return(await f.getCountFromServer(q)).data().count}catch{return null}};
- const sum=async q=>{try{return N((await f.getAggregateFromServer(q,{t:f.sum('total')})).data().t)}catch{return null}};
- const d0=new Date();d0.setHours(0,0,0,0);const T0=f.Timestamp.fromDate(d0),w0=new Date(d0);w0.setDate(w0.getDate()-6);
- const[all,pend,canc,delN,delS,bookS,tN,paid,refd,refNeed,review,pending,failed,week,PR]=await Promise.all([
-  cnt(Q()),cnt(Q(W('status','==','new'))),cnt(Q(W('status','==','cancelled'))),cnt(Q(W('status','==','delivered'))),sum(Q(W('status','==','delivered'))),sum(Q(W('status','in',BOOKED))),
-  cnt(Q(W('createdAt','>=',T0))),
-  cnt(Q(W('paymentStatus','==','successful'))),cnt(Q(W('paymentStatus','==','refunded'))),cnt(Q(W('status','==','cancelled'),W('paymentStatus','==','successful'))),
+ const t30=new Date();t30.setHours(0,0,0,0);t30.setDate(t30.getDate()-29);const ALL=[...BOOKED,'cancelled'];
+ const[st,cod,refundNeed,refunded,review,pending,failed,sample,reviewDocs,pd]=await Promise.all([
+  Promise.all(ALL.map(s=>agg(Q(W('status','==',s))))),Promise.all(TOCOLLECT.map(s=>agg(Q(W('status','==',s),W('pay','==','COD'))))),
+  agg(Q(W('status','==','cancelled'),W('paymentStatus','==','successful'))),agg(Q(W('paymentStatus','==','refunded'))),
   cnt(P(W('status','==','verification_required'))),cnt(P(W('status','==','pending'))),cnt(P(W('status','in',['failed','cancelled']))),
-  f.getDocs(Q(W('createdAt','>=',f.Timestamp.fromDate(w0)),f.orderBy('createdAt','desc'),f.limit(500))).then(s=>s.docs.map(d=>({...d.data(),id:d.id}))).catch(()=>null),products()]);
- const v=x=>x===null?'<span class="mu">unavailable</span>':x.toLocaleString('en-IN'),m=x=>x===null?'<span class="mu">unavailable</span>':R(x);
- const card=(l,val,cap)=>`<div class="zk"><b>${val}</b><span>${esc(l)}</span><i>${esc(cap)}</i></div>`,A='All-time';
- // Today's sales come from the loaded 7-day sample (needs no composite index); shown only if the sample is complete.
- const todaySales=week&&week.length<500?week.filter(o=>BOOKED.includes(o.status)&&(toDate(o.createdAt)||0)>=d0).reduce((a,o)=>a+N(o.total),0):null;
- const low=PR.filter(p=>p.available!==false&&p.stock>0&&p.stock<=5).length,out=PR.filter(p=>p.available===false||p.stock<=0).length;
- let ch='';
- if(week){const days=[...Array(7)].map((_,i)=>{const d=new Date(w0);d.setDate(d.getDate()+i);return{k:dayKey(d),n:0,s:0}});
-  week.filter(o=>BOOKED.includes(o.status)).forEach(o=>{const d=toDate(o.createdAt),x=d&&days.find(y=>y.k===dayKey(d));if(x){x.n++;x.s+=N(o.total)}});
-  const mx=Math.max(1,...days.map(x=>x.s));
-  ch=`<h3>Sales overview — last 7 days</h3><div class="zb">${days.map(x=>`<div><span style="height:${Math.round(x.s/mx*100)}%"></span><b>${x.n}</b><i>${x.k.slice(5)}</i></div>`).join('')}</div><p class="mu">Order count above each bar, bar height = ₹ total. Based on ${week.length} order(s) loaded for these 7 days${week.length>=500?' — capped at 500, so older days may be incomplete':''}. Cancelled orders excluded.</p>`}
- else ch='<p class="mu">Sales overview unavailable.</p>';
- const recent=week?week.slice(0,8):[];
- el.innerHTML=`<div class="zadm"><h3>Orders &amp; revenue</h3><div class="zg">${card('Total orders',v(all),A)}${card('Pending (new)',v(pend),A)}${card('Today’s orders',v(tN),'Today, device time')}${card('Today’s sales',m(todaySales),'Today, from loaded sample')}${card('Booked value',m(bookS),A+', excl. cancelled')}${card('Delivered revenue',m(delS),A+', '+(delN===null?'':delN+' orders'))}${card('Cancelled',v(canc),A)}</div>
- <p class="mu">Order totals include delivery and the COD booking charge. Only orders whose payment was verified exist here.</p>
- <h3>Payments</h3><div class="zg">${card('Paid (verified)',v(paid),A+', orders')}${card('Refunded',v(refd),A+', orders')}${card('Refund needed',v(refNeed),A+', cancelled but money received')}${card('Needs review',v(review),A+', payments')}${card('Pending',v(pending),A+', payments')}${card('Failed / cancelled',v(failed),A+', payments')}</div>
- <p class="mu">A payment counts as successful only when the payment backend verified it. Open the Payments tab to act on “Needs review”.</p>
- <h3>Products</h3><div class="zg">${card('Total products',PR.length,'From products.json')}${card('Low stock (≤5)',low,'products.json stock, static')}${card('Out of stock',out,'products.json stock, static')}</div>
- <p class="mu">Product stock here is the number written in products.json. Real stock tracking is a later phase.</p>
- ${ch}<h3>Recent orders</h3>${recent.length?'<div class="lst">'+recent.map(o=>`<div class="ir"><span class="rw">${av((o.customer||{}).name)}<span><b>${esc((o.customer||{}).name)}</b><br><span class="mu">${esc(o.id)} · ${esc(ts(o.createdAt))}</span></span></span><span class="r">${R(o.total)}<br><i class="bg ${o.status==='cancelled'?'x':''}">${esc(ST[o.status]||o.status)}</i></span></div>`).join('')+'</div>':'<p class="mu">No orders in the last 7 days.</p>'}
- <p class="mu">Recent orders = latest 8 from the loaded 7-day sample, not all-time.</p><p class="act"><button class="btn o" data-z="rf">Refresh statistics</button></p><p class="mu">Statistics are cached for 1 minute to save Firebase reads.</p></div>`;CACHE={t:Date.now(),h:el.innerHTML}};
+  f.getDocs(Q(W('createdAt','>=',f.Timestamp.fromDate(t30)),f.orderBy('createdAt','desc'),f.limit(LIMIT))).then(s=>s.docs.map(d=>({...d.data(),id:d.id}))).catch(()=>null),
+  f.getDocs(P(W('status','==','verification_required'),f.limit(200))).then(s=>s.docs.map(d=>d.data())).catch(()=>[]),
+  CAT.read('products').then(d=>d?d.products:null).catch(()=>null)]);
+ const prods=pd||((await loadJson('Data/products.json','data/products.json'))||{}).products||[];
+ return{t:Date.now(),st:Object.fromEntries(ALL.map((s,i)=>[s,st[i]])),cod,refundNeed,refunded,review,pending,failed,sample,reviewDocs,prods,fromCloud:!!pd}};
+const sum=(arr,k)=>arr.some(x=>x===null)?null:arr.reduce((a,x)=>a+x[k],0);
+const draw=(el,D)=>{const per=PER,st0=startOf(per),nb=NB[per],S=D.sample,inP=S?S.filter(o=>{const d=toDate(o.createdAt);return d&&d>=st0}):null;
+ const live=BOOKED.map(s=>D.st[s]),collected=sum(live,'o'),toCollect=sum(D.cod,'b'),booked=sum(live,'t'),liveB=sum(live,'b'),allN=sum([...live,D.st.cancelled],'n');
+ const bo=Array(nb).fill(0),br=Array(nb).fill(0),bp=Array(nb).fill(0),bv=Array(nb).fill(0);let rev=0;
+ if(inP)for(const o of inP){const d=toDate(o.createdAt),i=Math.min(nb-1,Math.max(0,idx(per,d)));bo[i]++;if(o.status!=='cancelled'){br[i]+=N(o.total);rev+=N(o.total)}if(o.status==='new')bp[i]++}
+ for(const r of D.reviewDocs){const d=toDate(r.createdTs);if(d&&d>=st0)bv[Math.min(nb-1,Math.max(0,idx(per,d)))]++}
+ const capped=S&&S.length>=LIMIT&&(toDate(S[S.length-1].createdAt)||0)>st0;
+ const kp=(l,v,sp,c)=>`<div class="kp"><span class="kl">${esc(l)}</span><b>${v}</b>${sp}<i>${esc(c)}</i></div>`,pl=PER_L[per];
+ const low=D.prods.filter(p=>p.available!==false&&N(p.stock)>0&&N(p.stock)<=5),out=D.prods.filter(p=>N(p.stock)<=0&&p.available!==false);
+ const chk=liveB===null||collected===null||booked===null?'':Math.abs(collected+liveB-booked)<1?'<p class="ok">✓ Check: paid online + balance on delivery = order totals.</p>':`<p class="er">⚠ Check failed: paid online ${R(collected)} + balance ${R(liveB)} ≠ order totals ${R(booked)}. Some orders have inconsistent amounts.</p>`;
+ const cats=['new','confirmed','packed','shipped','delivered','invoiced','cancelled'],parts=cats.map(s=>({label:ST[s],value:D.st[s]?D.st[s].n:0}));
+ el.innerHTML=`<div class="zadm"><div class="seg" role="tablist" aria-label="Period">${Object.entries(PER_L).map(([k,l])=>`<button data-z="per" data-k="${k}" role="tab" aria-selected="${PER===k}" class="${PER===k?'on':''}">${l}</button>`).join('')}</div>
+ ${S?'':'<p class="er">Recent orders could not be loaded, so the period numbers are unavailable.</p>'}
+ <div class="kg">${kp('Orders',inP?inP.length:'—',spark(bo),`${pl}, loaded sample`)}${kp('Revenue',inP?R(rev):'—',spark(br),`${pl}, excl. cancelled`)}${kp('Pending',inP?bp.reduce((a,b)=>a+b,0):'—',spark(bp),`${pl}, status New`)}${kp('Needs review',D.review===null?'—':D.review,spark(bv),'Payments waiting for you, all-time')}</div>
+ <p class="mu">${S?`${pl} numbers come from ${S.length} order(s) loaded from the last 30 days${capped?` — capped at ${LIMIT}, so older days in this period may be missing`:''}.`:''} Revenue = order totals incl. delivery and the COD booking charge.</p>
+ <div class="card"><h3>${pl} revenue</h3>${bars(br.map((v,i)=>({label:lab(per,i),value:v})),R)}</div>
+ <h3>Money <span class="mu">(all-time, server totals)</span></h3><div class="zg3"><div class="zk"><b>${money(collected)}</b><span>Collected online</span><i>Paid online on live orders</i></div><div class="zk"><b>${money(toCollect)}</b><span>To collect on delivery</span><i>COD balance, not yet delivered</i></div><div class="zk"><b class="${D.refundNeed&&D.refundNeed.o?'dng':''}">${money(D.refundNeed?D.refundNeed.o:null)}</b><span>Refund needed</span><i>${D.refundNeed?D.refundNeed.n:'—'} cancelled order(s), money still with you</i></div></div>
+ ${chk}<p class="mu">Already refunded so far: ${money(D.refunded?D.refunded.o:null)} (${D.refunded?D.refunded.n:'—'} order(s)). COD balances that are not received yet are never counted as collected.</p>
+ ${D.refundNeed&&D.refundNeed.n?`<div class="card zw"><h3>Refund needed</h3><p>${D.refundNeed.n} cancelled order(s) with ${R(D.refundNeed.o)} still with you. Send the money back by UPI first, then mark it refunded in Payments.</p><p class="act"><button class="btn o" data-z="refund">Show these orders</button><button class="btn o" data-go="pays">Open Payments</button></p></div>`:''}
+ ${D.review?`<div class="card zw"><h3>${D.review} payment(s) need review</h3><p>A customer paid but the system could not match it automatically.</p><p class="act"><button class="btn" data-go="pays">Review now</button></p></div>`:''}
+ ${low.length||out.length?`<div class="card zw"><h3>Stock alerts <span class="mu">(${D.fromCloud?'live catalogue':'products.json, may be outdated'})</span></h3>${out.length?`<p><b>${out.length} out of stock:</b> ${out.slice(0,6).map(p=>esc(p.name)).join(', ')}${out.length>6?'…':''}</p>`:''}${low.length?`<p><b>${low.length} low (≤5):</b> ${low.slice(0,6).map(p=>`${esc(p.name)} (${N(p.stock)})`).join(', ')}${low.length>6?'…':''}</p>`:''}<p class="act"><button class="btn o" data-go="products">Open Products</button></p></div>`:''}
+ <div class="card"><h3>Order status <span class="mu">(all-time)</span></h3>${allN===null?'<p class="mu">unavailable</p>':donut(parts,allN)}</div>
+ <h3>Recent orders</h3>${S&&S.length?'<div class="lst">'+S.slice(0,8).map(o=>`<div class="ir"><span class="rw">${av((o.customer||{}).name)}<span><b>${esc((o.customer||{}).name)}</b><br><span class="mu">${esc(o.id)} · ${esc(ts(o.createdAt))}</span></span></span><span class="r">${R(o.total)}<br><i class="bg ${o.status==='cancelled'?'x':''}">${esc(ST[o.status]||o.status)}</i></span></div>`).join('')+'</div>':'<p class="mu">No orders in the last 30 days.</p>'}
+ <p class="act"><button class="btn o" data-z="rf">Refresh</button></p><p class="mu">Cached for 1 minute to save Firebase reads. Updated ${esc(ts(D.t))}.</p></div>`};
+export const mount=async(_root,ctx,el)=>{if(!el)return;await cssOnce();_root.onclick=null;
+ el.onclick=async e=>{const t=e.target.closest('[data-z]');if(!t)return;e.preventDefault();const z=t.dataset.z;
+  if(z==='per'){PER=t.dataset.k;if(CACHE)draw(el,CACHE)}else if(z==='rf'){CACHE=null;mount(_root,ctx,el)}
+  else if(z==='refund'){const m=await import('./orders.js');m.preset({ps:'refund',st:'',pm:'',q:'',from:'',to:''});ctx.open('orders')}};
+ if(CACHE&&Date.now()-CACHE.t<6e4){draw(el,CACHE);return}
+ el.innerHTML=`<div class="zadm">${skel(4)}</div>`;const f=await FS().catch(e=>{ctx.fail(e)});if(!f)return;
+ try{CACHE=await load(f);draw(el,CACHE)}catch(e){ctx.fail(e)}};
