@@ -239,7 +239,7 @@ export function renderForgotPassword(container, { onGoToLogin } = {}) {
 // =======================================================================
 // ACCOUNT HOME (logged-in view: verification banner + logout)
 // =======================================================================
-export function renderAccountHome(container, user, { onLoggedOut, onContinue, onEditProfile, onManageAddresses, onManageOrders } = {}) {
+export function renderAccountHome(container, user, { onLoggedOut, onContinue, onEditProfile, onManageAddresses, onManageOrders, onManageOffers } = {}) {
   const verified = !!user.emailVerified;
   const initial = esc(((user.displayName || user.email || '?').trim().charAt(0) || '?').toUpperCase());
   container.innerHTML = `
@@ -258,6 +258,7 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue, on
       <div class="zj-acc-status" hidden data-resend-status></div>
       <div class="zj-acc-quicklinks">
         <a href="#" data-go="orders">My Orders</a>
+        <a href="#" data-go="offers">My Offers</a>
         <a href="#" data-go="profile">Edit Profile</a>
         <a href="#" data-go="addresses">Saved Addresses</a>
       </div>
@@ -266,6 +267,7 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue, on
     </div>`;
 
   container.querySelector('[data-go="orders"]').addEventListener('click', e => { e.preventDefault(); onManageOrders && onManageOrders(); });
+  container.querySelector('[data-go="offers"]').addEventListener('click', e => { e.preventDefault(); onManageOffers && onManageOffers(); });
   container.querySelector('[data-go="profile"]').addEventListener('click', e => { e.preventDefault(); onEditProfile && onEditProfile(); });
   container.querySelector('[data-go="addresses"]').addEventListener('click', e => { e.preventDefault(); onManageAddresses && onManageAddresses(); });
 
