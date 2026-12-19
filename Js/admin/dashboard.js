@@ -4,6 +4,7 @@ import{esc,N,R,ts,toDate,dayKey,FS,cssOnce,ST,BOOKED,loadJson}from'./common.js';
 import{av,skel}from'./ui.js';
 import{spark,bars,donut}from'./charts.js';
 import*as CAT from'./catalog.js';
+import*as OFF from'./offers.js';
 const LIMIT=500,TOCOLLECT=['new','confirmed','packed','shipped','invoiced'],PER_L={day:'Today',week:'Weekly',month:'Monthly'};
 let CACHE=null,PER='week';
 const startOf=per=>{const d=new Date();d.setHours(0,0,0,0);if(per==='week')d.setDate(d.getDate()-6);if(per==='month')d.setDate(d.getDate()-29);return d};
@@ -15,15 +16,17 @@ const load=async f=>{const col=f.collection(f.db,'orders'),pay=f.collection(f.db
  const agg=async q=>{try{const r=(await f.getAggregateFromServer(q,{n:f.count(),t:f.sum('total'),o:f.sum('onlinePaid'),b:f.sum('balanceDue')})).data();return{n:N(r.n),t:N(r.t),o:N(r.o),b:N(r.b)}}catch{return null}};
  const cnt=async q=>{try{return(await f.getCountFromServer(q)).data().count}catch{return null}};
  const t30=new Date();t30.setHours(0,0,0,0);t30.setDate(t30.getDate()-29);const ALL=[...BOOKED,'cancelled'];
- const[st,cod,refundNeed,refunded,review,pending,failed,sample,reviewDocs,pd]=await Promise.all([
+ const m0=new Date();m0.setHours(0,0,0,0);
+ const[st,cod,refundNeed,refunded,review,pending,failed,sample,reviewDocs,pd,offToday]=await Promise.all([
   Promise.all(ALL.map(s=>agg(Q(W('status','==',s))))),Promise.all(TOCOLLECT.map(s=>agg(Q(W('status','==',s),W('pay','==','COD'))))),
   agg(Q(W('status','==','cancelled'),W('paymentStatus','==','successful'))),agg(Q(W('paymentStatus','==','refunded'))),
   cnt(P(W('status','==','verification_required'))),cnt(P(W('status','==','pending'))),cnt(P(W('status','in',['failed','cancelled']))),
   f.getDocs(Q(W('createdAt','>=',f.Timestamp.fromDate(t30)),f.orderBy('createdAt','desc'),f.limit(LIMIT))).then(s=>s.docs.map(d=>({...d.data(),id:d.id}))).catch(()=>null),
   f.getDocs(P(W('status','==','verification_required'),f.limit(200))).then(s=>s.docs.map(d=>d.data())).catch(()=>[]),
-  CAT.read('products').then(d=>d?d.products:null).catch(()=>null)]);
+  CAT.read('products').then(d=>d?d.products:null).catch(()=>null),
+  f.getDocs(f.query(f.collection(f.db,'offers'),f.where('createdTs','>=',Math.floor(m0.getTime()/1000)),f.orderBy('createdTs','desc'),f.limit(300))).then(s=>s.docs.map(d=>d.data())).catch(()=>null)]);
  const prods=pd||((await loadJson('Data/products.json','data/products.json'))||{}).products||[];
- return{t:Date.now(),st:Object.fromEntries(ALL.map((s,i)=>[s,st[i]])),cod,refundNeed,refunded,review,pending,failed,sample,reviewDocs,prods,fromCloud:!!pd}};
+ return{t:Date.now(),st:Object.fromEntries(ALL.map((s,i)=>[s,st[i]])),cod,refundNeed,refunded,review,pending,failed,sample,reviewDocs,prods,fromCloud:!!pd,offToday}};
 const sum=(arr,k)=>arr.some(x=>x===null)?null:arr.reduce((a,x)=>a+x[k],0);
 const draw=(el,D)=>{const per=PER,st0=startOf(per),nb=NB[per],S=D.sample,inP=S?S.filter(o=>{const d=toDate(o.createdAt);return d&&d>=st0}):null;
  const live=BOOKED.map(s=>D.st[s]),collected=sum(live,'o'),toCollect=sum(D.cod,'b'),booked=sum(live,'t'),liveB=sum(live,'b'),allN=sum([...live,D.st.cancelled],'n');
@@ -40,6 +43,8 @@ const draw=(el,D)=>{const per=PER,st0=startOf(per),nb=NB[per],S=D.sample,inP=S?S
  <div class="kg">${kp('Orders',inP?inP.length:'—',spark(bo),`${pl}, loaded sample`)}${kp('Revenue',inP?R(rev):'—',spark(br),`${pl}, excl. cancelled`)}${kp('Pending',inP?bp.reduce((a,b)=>a+b,0):'—',spark(bp),`${pl}, status New`)}${kp('Needs review',D.review===null?'—':D.review,spark(bv),'Payments waiting for you, all-time')}</div>
  <p class="mu">${S?`${pl} numbers come from ${S.length} order(s) loaded from the last 30 days${capped?` — capped at ${LIMIT}, so older days in this period may be missing`:''}.`:''} Revenue = order totals incl. delivery and the COD booking charge.</p>
  <div class="card"><h3>${pl} revenue</h3>${bars(br.map((v,i)=>({label:lab(per,i),value:v})),R)}</div>
+ ${(()=>{const pc=OFF.pendingCount();return pc?`<div class="card zw"><h3>${pc} offer(s) waiting for your answer</h3><p>Customers wait only 5 minutes.</p><p class="act"><button class="btn" data-go="offers">Answer now</button></p></div>`:''})()}
+ <h3>Offers today <span class="mu">(read-only)</span></h3>${(()=>{const L=D.offToday;if(!L)return'<p class="mu">unavailable</p>';const c=k=>L.filter(o=>OFF.derive(o)===k).length;return`<div class="mini"><div><b>${c('pending')}</b><span>Pending</span></div><div><b>${c('accepted')+c('used')}</b><span>Accepted</span></div><div><b>${c('rejected')}</b><span>Rejected</span></div><div><b>${c('expired')}</b><span>Expired</span></div></div><p class="mu">${L.length} offer(s) today${c('countered')?`, ${c('countered')} countered`:''}. Accepted includes offers already used to buy.</p>`})()}
  <h3>Money <span class="mu">(all-time, server totals)</span></h3><div class="zg3"><div class="zk"><b>${money(collected)}</b><span>Collected online</span><i>Paid online on live orders</i></div><div class="zk"><b>${money(toCollect)}</b><span>To collect on delivery</span><i>COD balance, not yet delivered</i></div><div class="zk"><b class="${D.refundNeed&&D.refundNeed.o?'dng':''}">${money(D.refundNeed?D.refundNeed.o:null)}</b><span>Refund needed</span><i>${D.refundNeed?D.refundNeed.n:'—'} cancelled order(s), money still with you</i></div></div>
  ${chk}<p class="mu">Already refunded so far: ${money(D.refunded?D.refunded.o:null)} (${D.refunded?D.refunded.n:'—'} order(s)). COD balances that are not received yet are never counted as collected.</p>
  ${D.refundNeed&&D.refundNeed.n?`<div class="card zw"><h3>Refund needed</h3><p>${D.refundNeed.n} cancelled order(s) with ${R(D.refundNeed.o)} still with you. Send the money back by UPI first, then mark it refunded in Payments.</p><p class="act"><button class="btn o" data-z="refund">Show these orders</button><button class="btn o" data-go="pays">Open Payments</button></p></div>`:''}
