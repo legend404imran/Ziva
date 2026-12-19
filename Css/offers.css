@@ -1,0 +1,107 @@
+/* Css/offers.css — "Make an offer" UI. NEW FILE.
+   Own class prefix (zj-off-) only — does not touch style.css or account.css.
+   Mobile-first, big tap targets, no native dialogs used anywhere here. */
+
+.zj-off-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20,16,10,.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1000;
+}
+@media (min-width: 760px) {
+  .zj-off-overlay { align-items: center; }
+}
+
+.zj-off-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #fffaf2;
+  border-radius: 18px 18px 0 0;
+  padding: 30px 22px 26px;
+  box-shadow: 0 -8px 30px rgba(0,0,0,.25);
+}
+@media (min-width: 760px) {
+  .zj-off-sheet { border-radius: 18px; }
+}
+
+.zj-off-close {
+  position: absolute;
+  top: 10px; right: 12px;
+  width: 36px; height: 36px;
+  border: none;
+  background: rgba(0,0,0,.06);
+  border-radius: 50%;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #241f17;
+  cursor: pointer;
+}
+
+.zj-off-list { font-size: .9rem; color: #786f5c; margin: 6px 0 16px; }
+.zj-off-form { display: flex; flex-direction: column; gap: 14px; }
+.zj-off-form label { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; color: #786f5c; }
+.zj-off-form input {
+  font-size: 18px;
+  min-height: 50px;
+  padding: 11px 14px;
+  border: 1px solid #e6ddc9;
+  border-radius: 10px;
+  background: #fff;
+  color: #241f17;
+}
+.zj-off-form input:focus { outline: none; border-color: #b8964e; box-shadow: 0 0 0 3px rgba(184,150,78,.22); }
+
+.zj-off-btn {
+  min-height: 50px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #b8964e, #d4b86a);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 1;
+}
+.zj-off-btn:disabled { opacity: .6; cursor: default; }
+.zj-off-btn--outline { background: transparent; border: 1px solid #e6ddc9; color: #241f17; }
+.zj-off-row { display: flex; gap: 10px; margin-top: 4px; }
+
+.zj-off-msg { font-size: 1rem; color: #241f17; margin: 0 0 16px; text-align: center; }
+.zj-off-big { font-size: 1.25rem; font-weight: 700; color: #241f17; text-align: center; margin: 4px 0 10px; }
+.zj-off-muted { font-size: .85rem; color: #786f5c; text-align: center; }
+.zj-off-err { font-size: .85rem; color: #92261b; background: #fdecea; padding: 9px 12px; border-radius: 8px; margin: 6px 0; }
+.zj-off-countdown { text-align: center; font-size: .95rem; color: #786f5c; margin: 0 0 16px; }
+.zj-off-countdown span { font-weight: 700; color: #b8964e; }
+
+/* My Offers list */
+.zj-off-page { max-width: 420px; margin: 28px auto; padding: 24px; }
+.zj-off-title { text-align: center; font-size: 1.3rem; margin: 0 0 18px; color: #241f17; }
+.zj-off-card { background: rgba(0,0,0,.03); border: 1px solid #e6ddc9; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+.zj-off-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.zj-off-pname { font-weight: 700; font-size: .92rem; color: #241f17; }
+.zj-off-price { margin: 0 0 4px; font-size: .85rem; color: #786f5c; }
+.zj-off-time { margin: 0 0 6px; font-size: .78rem; color: #786f5c; }
+.zj-off-link { font-size: .82rem; color: #b8964e; }
+.zj-off-back { text-align: center; margin-top: 10px; }
+.zj-off-back a { color: #b8964e; }
+
+.zj-off-badge {
+  font-size: .62rem; letter-spacing: .05em; text-transform: uppercase; font-weight: 700;
+  padding: 3px 9px; border-radius: 999px; color: #fff; white-space: nowrap;
+}
+.zj-off-badge--pending { background: #8a7a3f; }
+.zj-off-badge--countered { background: #b8964e; }
+.zj-off-badge--accepted { background: #2e9e52; }
+.zj-off-badge--rejected, .zj-off-badge--expired, .zj-off-badge--cancelled { background: #c0392b; }
+.zj-off-badge--used { background: #567; }
+
+@media (prefers-color-scheme: dark) {
+  .zj-off-overlay { background: rgba(0,0,0,.65); }
+}
