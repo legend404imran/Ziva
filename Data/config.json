@@ -6,7 +6,7 @@
  "instagram": "https://www.instagram.com/zayumi_jwels?cnvx=cTg1bGN1ZHFwb2Yx",
  "youtube": "https://youtube.com/@zayumi_jewels?si=wQderllwRY0P0HT6",
  "upiId": "9019123302@fam",
- "upiQr": "assets/icons/upi-qr.png",
+ "upiQr": "Assets/Icons/upi-qr.png",
  "codCharge": 99,
  "_codChargeNote": "COD booking charge in rupees. Customer pays this online before the order is placed; the rest is paid on delivery. Server reads this same value. Do not set 0 (COD is switched off when it is 0).",
  "freeDelivery": {

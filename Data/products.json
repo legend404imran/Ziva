@@ -9,10 +9,10 @@
       "mrp": 399,
       "price": 9,
       "images": [
-        "assets/products/ZJ-E1-black-1.jpg",
-        "assets/products/ZJ-E1-black-2.jpg",
-        "assets/products/ZJ-E1-black-3.jpg",
-        "assets/products/ZJ-E1-black-4.jpg"
+        "Assets/Products/ZJ-E1-black-1.jpg",
+        "Assets/Products/ZJ-E1-black-2.jpg",
+        "Assets/Products/ZJ-E1-black-3.jpg",
+        "Assets/Products/ZJ-E1-black-4.jpg"
       ],
       "variants": [],
       "material": "Oxidised metal with black bead drops",
@@ -35,10 +35,10 @@
       "mrp": 499,
       "price": 249,
       "images": [
-        "assets/products/ZJ-E2-black-1.jpg",
-        "assets/products/ZJ-E2-black-2.jpg",
-        "assets/products/ZJ-E2-black-3.jpg",
-        "assets/products/ZJ-E2-black-4.jpg"
+        "Assets/Products/ZJ-E2-black-1.jpg",
+        "Assets/Products/ZJ-E2-black-2.jpg",
+        "Assets/Products/ZJ-E2-black-3.jpg",
+        "Assets/Products/ZJ-E2-black-4.jpg"
       ],
       "variants": [],
       "material": "Metal chain with golden-tone finish",
@@ -61,10 +61,10 @@
       "mrp": 399,
       "price": 199,
       "images": [
-        "assets/products/ZJ-E3-black-1.jpg",
-        "assets/products/ZJ-E3-black-2.jpg",
-        "assets/products/ZJ-E3-black-3.jpg",
-        "assets/products/ZJ-E3-black-4.jpg"
+        "Assets/Products/ZJ-E3-black-1.jpg",
+        "Assets/Products/ZJ-E3-black-2.jpg",
+        "Assets/Products/ZJ-E3-black-3.jpg",
+        "Assets/Products/ZJ-E3-black-4.jpg"
       ],
       "variants": [],
       "material": "Metal chain with square stone charm",
@@ -87,11 +87,11 @@
       "mrp": 449,
       "price": 249,
       "images": [
-        "assets/products/ZJ-E4-pink-1.jpg",
-        "assets/products/ZJ-E4-pink-2.jpg",
-        "assets/products/ZJ-E4-pink-3.jpg",
-        "assets/products/ZJ-E4-pink-4.jpg",
-        "assets/products/ZJ-E4-pink-5.jpg"
+        "Assets/Products/ZJ-E4-pink-1.jpg",
+        "Assets/Products/ZJ-E4-pink-2.jpg",
+        "Assets/Products/ZJ-E4-pink-3.jpg",
+        "Assets/Products/ZJ-E4-pink-4.jpg",
+        "Assets/Products/ZJ-E4-pink-5.jpg"
       ],
       "variants": [],
       "material": "Glossy crystal-style beads on elastic cord",
@@ -114,11 +114,11 @@
       "mrp": 299,
       "price": 149,
       "images": [
-        "assets/products/ZJ-E5-pink-1.jpg",
-        "assets/products/ZJ-E5-pink-2.jpg",
-        "assets/products/ZJ-E5-pink-3.jpg",
-        "assets/products/ZJ-E5-pink-4.jpg",
-        "assets/products/ZJ-E5-pink-5.jpg"
+        "Assets/Products/ZJ-E5-pink-1.jpg",
+        "Assets/Products/ZJ-E5-pink-2.jpg",
+        "Assets/Products/ZJ-E5-pink-3.jpg",
+        "Assets/Products/ZJ-E5-pink-4.jpg",
+        "Assets/Products/ZJ-E5-pink-5.jpg"
       ],
       "variants": [],
       "material": "Child-safe plastic",
@@ -141,10 +141,10 @@
       "mrp": 499,
       "price": 199,
       "images": [
-        "assets/products/ZJ-E6-ring-1.jpg",
-        "assets/products/ZJ-E6-ring-2.jpg",
-        "assets/products/ZJ-E6-ring-3.jpg",
-        "assets/products/ZJ-E6-ring-4.jpg"
+        "Assets/Products/ZJ-E6-ring-1.jpg",
+        "Assets/Products/ZJ-E6-ring-2.jpg",
+        "Assets/Products/ZJ-E6-ring-3.jpg",
+        "Assets/Products/ZJ-E6-ring-4.jpg"
       ],
       "variants": [],
       "material": "Metal with gold-tone polish, enamel and crystal detailing",
