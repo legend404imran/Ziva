@@ -25,7 +25,7 @@ const load=async f=>{const col=f.collection(f.db,'orders'),pay=f.collection(f.db
   f.getDocs(P(W('status','==','verification_required'),f.limit(200))).then(s=>s.docs.map(d=>d.data())).catch(()=>[]),
   CAT.read('products').then(d=>d?d.products:null).catch(()=>null),
   f.getDocs(f.query(f.collection(f.db,'offers'),f.where('createdTs','>=',Math.floor(m0.getTime()/1000)),f.orderBy('createdTs','desc'),f.limit(300))).then(s=>s.docs.map(d=>d.data())).catch(()=>null)]);
- const prods=pd||((await loadJson('Data/products.json','data/products.json'))||{}).products||[];
+ const prods=pd||((await loadJson('Data/products.json','Data/products.json'))||{}).products||[];
  return{t:Date.now(),st:Object.fromEntries(ALL.map((s,i)=>[s,st[i]])),cod,refundNeed,refunded,review,pending,failed,sample,reviewDocs,prods,fromCloud:!!pd,offToday}};
 const sum=(arr,k)=>arr.some(x=>x===null)?null:arr.reduce((a,x)=>a+x[k],0);
 const draw=(el,D)=>{const per=PER,st0=startOf(per),nb=NB[per],S=D.sample,inP=S?S.filter(o=>{const d=toDate(o.createdAt);return d&&d>=st0}):null;

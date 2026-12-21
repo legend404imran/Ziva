@@ -24,8 +24,8 @@ export const save=(name,mut,opt={})=>chain=chain.catch(()=>{}).then(async()=>{le
 export const create=async(name,data)=>{const f=await FS(),rf=ref(f,name),by=await who();
  await f.runTransaction(f.db,async tx=>{const s=await tx.get(rf);if(s.exists())throw new Error('This already exists in the cloud, so nothing was overwritten. Reload the screen.');tx.set(rf,{...data,v:1,updatedAt:f.serverTimestamp(),updatedBy:by})});
  return read(name,true)};
-export const importProducts=async()=>{const j=await loadJson('Data/products.json','data/products.json');const list=j&&Array.isArray(j.products)?j.products:null;if(!list||!list.length)throw new Error('Could not read Data/products.json.');
+export const importProducts=async()=>{const j=await loadJson('Data/products.json','Data/products.json');const list=j&&Array.isArray(j.products)?j.products:null;if(!list||!list.length)throw new Error('Could not read Data/products.json.');
  const cats=[...new Set(list.map(p=>p.category).filter(Boolean))];return create('products',{categories:cats,products:list})};
-export const importCoupons=async()=>{const j=await loadJson('Data/coupons.json','data/coupons.json');const list=j&&Array.isArray(j.coupons)?j.coupons:null;if(!list)throw new Error('Could not read Data/coupons.json.');return create('coupons',{coupons:list})};
+export const importCoupons=async()=>{const j=await loadJson('Data/coupons.json','Data/coupons.json');const list=j&&Array.isArray(j.coupons)?j.coupons:null;if(!list)throw new Error('Could not read Data/coupons.json.');return create('coupons',{coupons:list})};
 export const RETRY_MSG='The catalogue was updated while you were editing (for example stock changed after an order). Your change was applied on top of the latest version. Please check it.';
 export const imageHost=async()=>{const s=await read('settings');const h=s&&s.imageHost;return h&&h.cloudName&&h.uploadPreset?h:null};

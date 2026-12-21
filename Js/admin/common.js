@@ -9,11 +9,11 @@ export const ts=x=>{const d=toDate(x);return d?d.toLocaleString('en-IN',{day:'nu
 export const dayKey=d=>d.toLocaleDateString('en-CA');
 export const FS=async()=>(await import('../firebase.js')).fire();
 export const AUTH=async()=>(await import('../firebase.js')).authx();
-// The repo folders are written "Css/Data" or "css/data" depending on who uploaded; try both.
-export const cssOnce=async()=>{if(document.getElementById('zadm-css'))return;for(const u of['css/admin.css','Css/admin.css']){try{const r=await fetch(u,{method:'HEAD'});if(r.ok){const l=document.createElement('link');l.id='zadm-css';l.rel='stylesheet';l.href=u;document.head.appendChild(l);return}}catch{}}};
+// The repo folders are written "Css/Data" or "Css/data" depending on who uploaded; try both.
+export const cssOnce=async()=>{if(document.getElementById('zadm-css'))return;for(const u of['Css/admin.css','Css/admin.css']){try{const r=await fetch(u,{method:'HEAD'});if(r.ok){const l=document.createElement('link');l.id='zadm-css';l.rel='stylesheet';l.href=u;document.head.appendChild(l);return}}catch{}}};
 export const loadJson=async(...paths)=>{for(const u of paths){try{const r=await fetch(u);if(r.ok)return await r.json()}catch{}}return null};
-let _cfg;export const config=async()=>_cfg||(_cfg=(await loadJson('Data/config.json','data/config.json'))||{});
-export const products=async()=>((await loadJson('Data/products.json','data/products.json'))||{}).products||[];
+let _cfg;export const config=async()=>_cfg||(_cfg=(await loadJson('Data/config.json','Data/config.json'))||{});
+export const products=async()=>((await loadJson('Data/products.json','Data/products.json'))||{}).products||[];
 // Order workflow statuses (admin's own flow). 'invoiced' is kept because the invoice flow sets it.
 export const ST={new:'New',confirmed:'Confirmed',packed:'Packed',shipped:'Shipped',delivered:'Delivered',invoiced:'Invoiced',cancelled:'Cancelled'};
 export const BOOKED=['new','confirmed','packed','shipped','delivered','invoiced'];

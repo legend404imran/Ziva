@@ -34,5 +34,5 @@ export const mount=async(root,ctx)=>{document.body.classList.remove('full');awai
   if(z==='pre'){const n=t.dataset.n;S.to=iso(new Date());S.from=n==='m'?iso(new Date(new Date().getFullYear(),new Date().getMonth(),1)):back(+n);draw();return run(root.querySelector('[data-z=run]'))}
   if(z==='run')return run(t);
   if(z==='exo'){if(!S.rows||!S.rows.length){toast('No orders in this range to export.','error');return}download(`zayumi-orders-${S.from}_to_${S.to}.csv`,ordersCsv(S.rows));toast(`Exported ${S.rows.length} order(s).`,'ok')}
-  if(z==='exp'){try{const d=await CAT.read('products');const ps=d?d.products:((await loadJson('Data/products.json','data/products.json'))||{}).products||[];download(`zayumi-products-${iso(new Date())}.csv`,productsCsv(ps));toast(`Exported ${ps.length} product(s).`,'ok')}catch(x){toast(x.message,'error')}}};
+  if(z==='exp'){try{const d=await CAT.read('products');const ps=d?d.products:((await loadJson('Data/products.json','Data/products.json'))||{}).products||[];download(`zayumi-products-${iso(new Date())}.csv`,productsCsv(ps));toast(`Exported ${ps.length} product(s).`,'ok')}catch(x){toast(x.message,'error')}}};
  draw()};
