@@ -13,42 +13,49 @@
    "id": "how-to-order",
    "category": "Orders & Payment",
    "q": "How do I place an order?",
-   "a": "Add your favourite pieces to the cart and tap Checkout. Enter your name, WhatsApp number and delivery address, choose a payment method and review your order. Then tap 'Confirm & Open WhatsApp'. Your order message opens in WhatsApp and you simply send it to us. We confirm the details with you there.",
+   "a": "Add your favourite pieces to the cart and tap Checkout. Enter your name, phone number and delivery address, choose Prepaid or Cash on Delivery, and review your order. Then pay online as shown, enter your UTR or transaction ID, and your order is confirmed on the same page. You do not need to send us anything on WhatsApp.",
    "quick": false
   },
   {
    "id": "guest-checkout",
    "category": "Orders & Payment",
    "q": "Do I need to create an account?",
-   "a": "No. We use guest checkout only, so there is nothing to sign up for and no password to remember.",
+   "a": "No, you can order as a guest. If you create an account, your details and addresses are filled in for you next time, you can see all your orders under My Orders, and you can make offers on products that allow bargaining.",
+   "quick": false
+  },
+  {
+   "id": "my-orders",
+   "category": "Orders & Payment",
+   "q": "Where can I see my orders?",
+   "a": "Log in and open My Orders from your account. You will see each order with its status, items and what you paid. Orders placed as a guest are not listed there.",
    "quick": false
   },
   {
    "id": "payment-methods",
    "category": "Orders & Payment",
    "q": "Which payment methods do you accept?",
-   "a": "We accept Cash on Delivery (COD) and UPI prepaid. You choose your payment method at checkout, and the order review shows exactly what you will pay.",
+   "a": "We accept UPI Prepaid (you pay the full amount online) and Cash on Delivery. For COD, a small booking charge of {codcharge} is paid online and the rest is paid in cash when the order arrives. Your order review shows exactly what you pay now and what you pay on delivery.",
    "quick": true
   },
   {
    "id": "upi-payment",
    "category": "Orders & Payment",
    "q": "How does UPI payment work?",
-   "a": "Select UPI Prepaid at checkout, pay to the UPI ID or QR code shown, then send the payment screenshot to us on WhatsApp along with your order. We verify the payment manually before dispatching, so please keep your screenshot handy. Payments are not verified automatically.",
+   "a": "Select a payment method at checkout, pay to the UPI ID or QR code shown, then enter the 12-digit UTR number (or the FamApp transaction ID that starts with FMPIB) from your payment. We verify it automatically and your order is confirmed in a moment. Please enter the number carefully, and each payment can be used for one order only.",
    "quick": false
   },
   {
    "id": "cod-charge",
    "category": "Orders & Payment",
    "q": "Is there an extra charge for Cash on Delivery?",
-   "a": "Yes. COD orders carry a separate COD charge ({codcharge}), shown in your order review. It is different from delivery charges and is not reduced by coupons. UPI prepaid orders have no COD charge.",
+   "a": "Cash on Delivery needs a fixed booking charge of {codcharge}, paid online when you order. It is part of your order total, so you pay only the remaining amount (items plus delivery, minus the booking charge) in cash on delivery. You never pay the booking charge twice.",
    "quick": false
   },
   {
    "id": "change-cancel",
    "category": "Orders & Payment",
    "q": "Can I change or cancel my order after sending it?",
-   "a": "Message us on WhatsApp as soon as possible with your order ID. Changes or cancellations are possible only before your order is dispatched.",
+   "a": "Message us on WhatsApp as soon as possible with your Order ID. Changes or cancellations are possible only before your order is dispatched.",
    "quick": false
   },
   {
@@ -69,14 +76,14 @@
    "id": "delivery-charges",
    "category": "Shipping & Delivery",
    "q": "What are the delivery charges?",
-   "a": "Delivery is free on UPI prepaid orders of {prepaid} or more and on COD orders of {cod} or more. For smaller orders, we confirm the delivery charge with you on WhatsApp before dispatch, so there are no surprises. The order total on the website excludes any delivery charge that is not yet confirmed. Details are in our [Shipping Policy](shipping-policy.html).",
+   "a": "Delivery is free when your order value is {prepaid} or more, for both Prepaid and COD. Below that, delivery costs ₹59. A free-delivery coupon also makes delivery free. The exact amount is shown in your order review before you pay. Details are in our [Shipping Policy](shipping-policy.html).",
    "quick": true
   },
   {
    "id": "tracking",
    "category": "Shipping & Delivery",
    "q": "How can I track my order?",
-   "a": "After dispatch we share the courier and tracking details with you on WhatsApp whenever they are available.",
+   "a": "You can see the status of every order under My Orders after you log in. After dispatch we also share the courier and tracking details with you whenever they are available.",
    "quick": false
   },
   {
@@ -125,7 +132,7 @@
    "id": "use-coupon",
    "category": "Coupons & Offers",
    "q": "How do I use a coupon code?",
-   "a": "Enter your coupon code in the coupon box on the cart or checkout page and tap Apply. The discount appears in your order review and in your WhatsApp order message.",
+   "a": "Enter your coupon code in the coupon box on the cart or checkout page and tap Apply. The discount appears in your order review. A coupon cannot be combined with an offer price.",
    "quick": false
   },
   {
@@ -139,14 +146,21 @@
    "id": "coupon-delivery",
    "category": "Coupons & Offers",
    "q": "Does a coupon change the delivery charges?",
-   "a": "The free-delivery limits ({prepaid} for UPI prepaid, {cod} for COD) are checked on your cart total before the coupon discount. Coupons do not reduce the COD charge.",
+   "a": "The free-delivery limit ({prepaid}) is checked on your cart total before the coupon discount. Coupons do not reduce the COD booking charge.",
    "quick": false
   },
   {
    "id": "contact",
    "category": "Contact",
    "q": "How can I contact you?",
-   "a": "Visit our [Contact page](contact.html) to reach us on WhatsApp, email, Instagram or YouTube.",
+   "a": "Visit our [Contact page](contact.html) to reach us on WhatsApp, email, Instagram or YouTube. WhatsApp is for questions and help only; orders are placed on the website.",
+   "quick": false
+  },
+  {
+   "id": "make-offer",
+   "category": "Coupons & Offers",
+   "q": "Can I bargain on the price?",
+   "a": "On products that show a 'Make an offer' button, log in, enter the price you would like to pay and send it. Very low offers are declined at once, good offers may be accepted immediately, and others are shown to us and answered within 5 minutes. If we accept or send a counter price, you get 30 minutes to complete the order at that price for one piece. You can make up to 3 offers per day, and an offer price cannot be combined with a coupon.",
    "quick": false
   }
  ]
