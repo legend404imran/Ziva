@@ -1,0 +1,248 @@
+{
+  "_doc": "Edit this file to change what the help assistant understands and says — no code changes needed. 'greeting': first message shown. 'chips': quick-reply buttons shown at the start and after 'Anything else?'; each needs a label and a tag that matches an id in 'intents'. 'synonyms': messy/Hinglish phrases -> one canonical tag (longest phrase wins if several match); add new ways customers phrase the same question here. 'intents': each tag's behaviour — action 'faq' means 'find the best matching FAQ, using these extra keywords as a boost'; other actions (order_status, offer, greeting, thanks) trigger built-in behaviour, not an FAQ. 'urgent': words/phrases that skip straight to the WhatsApp handoff, never answered from FAQ. 'thresholds.minScore': 0 to 1 — how confident an FAQ match must be before it is shown; raise this if the assistant answers too eagerly with a wrong FAQ, lower it if it says 'not sure' too often. 'faqId' (optional): the FAQ shown directly for that tag; if it is missing the best-matching FAQ is picked.",
+  "greeting": "Hi! I'm the Zayumi help assistant. Ask me about delivery, payment, your order, or anything else — or tap an option below.",
+  "chips": [
+    {
+      "label": "Delivery time",
+      "tag": "delivery_time"
+    },
+    {
+      "label": "Payment / COD",
+      "tag": "payment"
+    },
+    {
+      "label": "Track my order",
+      "tag": "order_status"
+    },
+    {
+      "label": "Coupons",
+      "tag": "coupons"
+    },
+    {
+      "label": "Returns",
+      "tag": "returns"
+    },
+    {
+      "label": "Make an offer",
+      "tag": "offer"
+    },
+    {
+      "label": "Talk on WhatsApp",
+      "tag": "handoff"
+    }
+  ],
+  "synonyms": {
+    "kab aayega": "delivery_time",
+    "kab aega": "delivery_time",
+    "kitne din lagenge": "delivery_time",
+    "delivery kitne din": "delivery_time",
+    "shipping time": "delivery_time",
+    "eta": "delivery_time",
+    "paisa wapas": "refund",
+    "paisa wapis": "refund",
+    "refund kab": "refund",
+    "cash on delivery": "cod",
+    "cod charge": "cod",
+    "cod": "cod",
+    "upi": "payment",
+    "online payment": "payment",
+    "payment method": "payment",
+    "bargain": "offer",
+    "rate kam": "offer",
+    "kam karo": "offer",
+    "price kam": "offer",
+    "discount thoda": "offer",
+    "order kahan": "order_status",
+    "track order": "order_status",
+    "order status": "order_status",
+    "coupon code": "coupons",
+    "promo code": "coupons",
+    "wapis karna": "returns",
+    "exchange": "returns",
+    "return policy": "returns",
+    "thank you": "thanks",
+    "thanks": "thanks",
+    "dhanyavad": "thanks",
+    "shukriya": "thanks",
+    "namaste": "greeting",
+    "hello": "greeting",
+    "hi": "greeting",
+    "hey": "greeting",
+    "track my order": "order_status",
+    "my order": "order_status",
+    "my orders": "order_status",
+    "where is my order": "order_status",
+    "order kahan hai": "order_status",
+    "order kab aayega": "order_status",
+    "orders": "order_status",
+    "mera order": "order_status"
+  },
+  "intents": [
+    {
+      "id": "delivery_time",
+      "action": "faq",
+      "keywords": [
+        "delivery",
+        "shipping",
+        "dispatch",
+        "arrive",
+        "days",
+        "time"
+      ],
+      "faqId": "delivery-time"
+    },
+    {
+      "id": "payment",
+      "action": "faq",
+      "keywords": [
+        "payment",
+        "upi",
+        "pay",
+        "online",
+        "method"
+      ],
+      "faqId": "payment-methods"
+    },
+    {
+      "id": "cod",
+      "action": "faq",
+      "keywords": [
+        "cod",
+        "cash",
+        "delivery",
+        "charge",
+        "booking"
+      ],
+      "faqId": "cod-charge"
+    },
+    {
+      "id": "refund",
+      "action": "faq",
+      "keywords": [
+        "refund",
+        "return",
+        "money",
+        "back"
+      ],
+      "faqId": "refunds"
+    },
+    {
+      "id": "coupons",
+      "action": "faq",
+      "keywords": [
+        "coupon",
+        "code",
+        "discount",
+        "promo"
+      ],
+      "faqId": "use-coupon"
+    },
+    {
+      "id": "returns",
+      "action": "faq",
+      "keywords": [
+        "return",
+        "exchange",
+        "refund",
+        "cancel"
+      ],
+      "faqId": "return-policy"
+    },
+    {
+      "id": "care",
+      "action": "faq",
+      "keywords": [
+        "care",
+        "clean",
+        "tarnish",
+        "storage",
+        "wear"
+      ],
+      "faqId": "jewellery-care"
+    },
+    {
+      "id": "stock",
+      "action": "faq",
+      "keywords": [
+        "stock",
+        "available",
+        "size"
+      ],
+      "faqId": "stock-notify"
+    },
+    {
+      "id": "contact",
+      "action": "faq",
+      "keywords": [
+        "contact",
+        "phone",
+        "email",
+        "address",
+        "reach"
+      ],
+      "faqId": "contact"
+    },
+    {
+      "id": "order_status",
+      "action": "order_status",
+      "keywords": [
+        "order",
+        "track",
+        "status",
+        "delivered",
+        "shipped"
+      ]
+    },
+    {
+      "id": "offer",
+      "action": "offer",
+      "keywords": [
+        "offer",
+        "bargain",
+        "negotiate",
+        "rate"
+      ]
+    },
+    {
+      "id": "greeting",
+      "action": "greeting",
+      "keywords": [
+        "hi",
+        "hello",
+        "hey",
+        "namaste"
+      ]
+    },
+    {
+      "id": "thanks",
+      "action": "thanks",
+      "keywords": [
+        "thanks",
+        "thank",
+        "shukriya",
+        "dhanyavad"
+      ]
+    },
+    {
+      "id": "handoff",
+      "action": "handoff",
+      "keywords": []
+    }
+  ],
+  "urgent": [
+    "agent",
+    "human",
+    "call me",
+    "complaint",
+    "refund not received",
+    "payment deducted",
+    "wrong item",
+    "damaged",
+    "fraud",
+    "scam",
+    "manager"
+  ],
+  "thresholds": {
+    "minScore": 0.18
+  }
+}
