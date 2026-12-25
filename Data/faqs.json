@@ -1,167 +1,167 @@
 {
- "_doc": "Edit by hand. categories = order of the groups. Per FAQ: id (unique, letters/numbers/hyphens), category (must match one of the categories), q (question), a (answer), quick (true = also shown as 'Quick answers' on product pages, first 4 are used). In answers: a blank line starts a new paragraph; {prepaid} {cod} {eta} {codcharge} are filled automatically from config.json; [text](link) makes a link (only https://, #/ or something.html links work). No HTML needed.",
- "categories": [
-  "Orders & Payment",
-  "Shipping & Delivery",
-  "Returns & Refunds",
-  "Products & Care",
-  "Coupons & Offers",
-  "Contact"
- ],
- "faqs": [
-  {
-   "id": "how-to-order",
-   "category": "Orders & Payment",
-   "q": "How do I place an order?",
-   "a": "Add your favourite pieces to the cart and tap Checkout. Enter your name, phone number and delivery address, choose Prepaid or Cash on Delivery, and review your order. Then pay online as shown, enter your UTR or transaction ID, and your order is confirmed on the same page. You do not need to send us anything on WhatsApp.",
-   "quick": false
-  },
-  {
-   "id": "guest-checkout",
-   "category": "Orders & Payment",
-   "q": "Do I need to create an account?",
-   "a": "No, you can order as a guest. If you create an account, your details and addresses are filled in for you next time, you can see all your orders under My Orders, and you can make offers on products that allow bargaining.",
-   "quick": false
-  },
-  {
-   "id": "my-orders",
-   "category": "Orders & Payment",
-   "q": "Where can I see my orders?",
-   "a": "Log in and open My Orders from your account. You will see each order with its status, items and what you paid. Orders placed as a guest are not listed there.",
-   "quick": false
-  },
-  {
-   "id": "payment-methods",
-   "category": "Orders & Payment",
-   "q": "Which payment methods do you accept?",
-   "a": "We accept UPI Prepaid (you pay the full amount online) and Cash on Delivery. For COD, a small booking charge of {codcharge} is paid online and the rest is paid in cash when the order arrives. Your order review shows exactly what you pay now and what you pay on delivery.",
-   "quick": true
-  },
-  {
-   "id": "upi-payment",
-   "category": "Orders & Payment",
-   "q": "How does UPI payment work?",
-   "a": "Select a payment method at checkout, pay to the UPI ID or QR code shown, then enter the 12-digit UTR number (or the FamApp transaction ID that starts with FMPIB) from your payment. We verify it automatically and your order is confirmed in a moment. Please enter the number carefully, and each payment can be used for one order only.",
-   "quick": false
-  },
-  {
-   "id": "cod-charge",
-   "category": "Orders & Payment",
-   "q": "Is there an extra charge for Cash on Delivery?",
-   "a": "Cash on Delivery needs a fixed booking charge of {codcharge}, paid online when you order. It is part of your order total, so you pay only the remaining amount (items plus delivery, minus the booking charge) in cash on delivery. You never pay the booking charge twice.",
-   "quick": false
-  },
-  {
-   "id": "change-cancel",
-   "category": "Orders & Payment",
-   "q": "Can I change or cancel my order after sending it?",
-   "a": "Message us on WhatsApp as soon as possible with your Order ID. Changes or cancellations are possible only before your order is dispatched.",
-   "quick": false
-  },
-  {
-   "id": "deliver-india",
-   "category": "Shipping & Delivery",
-   "q": "Do you deliver all over India?",
-   "a": "Yes, we deliver all across India.",
-   "quick": false
-  },
-  {
-   "id": "delivery-time",
-   "category": "Shipping & Delivery",
-   "q": "How long does delivery take?",
-   "a": "Estimated delivery time is {eta}. Actual timing can vary slightly depending on your location and courier delays.",
-   "quick": true
-  },
-  {
-   "id": "delivery-charges",
-   "category": "Shipping & Delivery",
-   "q": "What are the delivery charges?",
-   "a": "Delivery is free when your order value is {prepaid} or more, for both Prepaid and COD. Below that, delivery costs ₹59. A free-delivery coupon also makes delivery free. The exact amount is shown in your order review before you pay. Details are in our [Shipping Policy](shipping-policy.html).",
-   "quick": true
-  },
-  {
-   "id": "tracking",
-   "category": "Shipping & Delivery",
-   "q": "How can I track my order?",
-   "a": "You can see the status of every order under My Orders after you log in. After dispatch we also share the courier and tracking details with you whenever they are available.",
-   "quick": false
-  },
-  {
-   "id": "return-policy",
-   "category": "Returns & Refunds",
-   "q": "What is your return policy?",
-   "a": "If your item arrives damaged or incorrect, message us on WhatsApp as soon as possible with clear photos or an unboxing video. Please read our [Return & Refund Policy](return-policy.html) for the full terms.",
-   "quick": true
-  },
-  {
-   "id": "refunds",
-   "category": "Returns & Refunds",
-   "q": "How do refunds work?",
-   "a": "Approved refunds are returned to your original payment method or via UPI. See the [Return & Refund Policy](return-policy.html) for timelines.",
-   "quick": false
-  },
-  {
-   "id": "real-gold",
-   "category": "Products & Care",
-   "q": "Is the jewellery real gold or silver?",
-   "a": "Our pieces are artificial (fashion) jewellery crafted from metal alloys, plated finishes, beads and stones. They are designed to look elegant at an affordable price and are not solid gold or silver.",
-   "quick": false
-  },
-  {
-   "id": "jewellery-care",
-   "category": "Products & Care",
-   "q": "How do I take care of my jewellery?",
-   "a": "Keep your jewellery away from water, perfume, sweat and harsh chemicals. Put it on last and take it off first, wipe it gently with a soft dry cloth, and store each piece separately in a dry pouch or box. Product-specific care tips are listed on every product page.",
-   "quick": false
-  },
-  {
-   "id": "photo-colour",
-   "category": "Products & Care",
-   "q": "Will the product look exactly like the photos?",
-   "a": "We try to show colours as accurately as possible, but slight differences can occur because of lighting and screen settings.",
-   "quick": false
-  },
-  {
-   "id": "stock-notify",
-   "category": "Products & Care",
-   "q": "How do I know if an item is in stock?",
-   "a": "Every product shows its stock status. 'Only N Left' means limited stock. If a piece is out of stock, tap 'Notify Me' to message us and we will let you know when it is back.",
-   "quick": false
-  },
-  {
-   "id": "use-coupon",
-   "category": "Coupons & Offers",
-   "q": "How do I use a coupon code?",
-   "a": "Enter your coupon code in the coupon box on the cart or checkout page and tap Apply. The discount appears in your order review. A coupon cannot be combined with an offer price.",
-   "quick": false
-  },
-  {
-   "id": "coupon-not-working",
-   "category": "Coupons & Offers",
-   "q": "Why is my coupon not working?",
-   "a": "The coupon box shows the exact reason. Common ones: your cart is below the minimum order value, the coupon has expired, it works only with UPI prepaid or only with COD, it applies only to certain categories, or it was already used on this device.",
-   "quick": false
-  },
-  {
-   "id": "coupon-delivery",
-   "category": "Coupons & Offers",
-   "q": "Does a coupon change the delivery charges?",
-   "a": "The free-delivery limit ({prepaid}) is checked on your cart total before the coupon discount. Coupons do not reduce the COD booking charge.",
-   "quick": false
-  },
-  {
-   "id": "contact",
-   "category": "Contact",
-   "q": "How can I contact you?",
-   "a": "Visit our [Contact page](contact.html) to reach us on WhatsApp, email, Instagram or YouTube. WhatsApp is for questions and help only; orders are placed on the website.",
-   "quick": false
-  },
-  {
-   "id": "make-offer",
-   "category": "Coupons & Offers",
-   "q": "Can I bargain on the price?",
-   "a": "On products that show a 'Make an offer' button, log in, enter the price you would like to pay and send it. Very low offers are declined at once, good offers may be accepted immediately, and others are shown to us and answered within 5 minutes. If we accept or send a counter price, you get 30 minutes to complete the order at that price for one piece. You can make up to 3 offers per day, and an offer price cannot be combined with a coupon.",
-   "quick": false
-  }
- ]
+  "_doc": "Edit by hand. categories = order of the groups. Per FAQ: id (unique, letters/numbers/hyphens), category (must match one of the categories), q (question), a (answer), quick (true = also shown as 'Quick answers' on product pages, first 4 are used). In answers: a blank line starts a new paragraph; {prepaid} {cod} {eta} {codcharge} are filled automatically from config.json; [text](link) makes a link (only https://, #/ or something.html links work). No HTML needed.",
+  "categories": [
+    "Orders & Payment",
+    "Shipping & Delivery",
+    "Returns & Refunds",
+    "Products & Care",
+    "Coupons & Offers",
+    "Contact"
+  ],
+  "faqs": [
+    {
+      "id": "how-to-order",
+      "category": "Orders & Payment",
+      "q": "How do I place an order?",
+      "a": "Add your favourite pieces to the cart and tap Checkout. Enter your name, phone number and delivery address, choose Prepaid or Cash on Delivery, and review your order. Then pay online as shown, enter your UTR or transaction ID, and your order is confirmed on the same page. You do not need to send us anything on WhatsApp.",
+      "quick": false
+    },
+    {
+      "id": "guest-checkout",
+      "category": "Orders & Payment",
+      "q": "Do I need to create an account?",
+      "a": "No, you can order as a guest. If you create an account, your details and addresses are filled in for you next time, you can see all your orders under My Orders, and you can make offers on products that allow bargaining.",
+      "quick": false
+    },
+    {
+      "id": "my-orders",
+      "category": "Orders & Payment",
+      "q": "Where can I see my orders?",
+      "a": "Log in and open My Orders from your account. You will see each order with its status, items and what you paid. Orders placed as a guest are not listed there.",
+      "quick": false
+    },
+    {
+      "id": "payment-methods",
+      "category": "Orders & Payment",
+      "q": "Which payment methods do you accept?",
+      "a": "We accept UPI Prepaid (you pay the full amount online) and Cash on Delivery. For COD, a small booking charge of {codcharge} is paid online and the rest is paid in cash when the order arrives. Your order review shows exactly what you pay now and what you pay on delivery.",
+      "quick": true
+    },
+    {
+      "id": "upi-payment",
+      "category": "Orders & Payment",
+      "q": "How does UPI payment work?",
+      "a": "Select a payment method at checkout, pay to the UPI ID or QR code shown, then enter the 12-digit UTR number (or the FamApp transaction ID that starts with FMPIB) from your payment. We verify it automatically and your order is confirmed in a moment. Please enter the number carefully, and each payment can be used for one order only.",
+      "quick": false
+    },
+    {
+      "id": "cod-charge",
+      "category": "Orders & Payment",
+      "q": "Is there an extra charge for Cash on Delivery?",
+      "a": "Cash on Delivery needs a fixed booking charge of {codcharge}, paid online when you order. It is part of your order total, so you pay only the remaining amount (items plus delivery, minus the booking charge) in cash on delivery. You never pay the booking charge twice.",
+      "quick": false
+    },
+    {
+      "id": "change-cancel",
+      "category": "Orders & Payment",
+      "q": "Can I change or cancel my order after sending it?",
+      "a": "Message us on WhatsApp as soon as possible with your Order ID. Changes or cancellations are possible only before your order is dispatched.",
+      "quick": false
+    },
+    {
+      "id": "deliver-india",
+      "category": "Shipping & Delivery",
+      "q": "Do you deliver all over India?",
+      "a": "Yes, we deliver all across India.",
+      "quick": false
+    },
+    {
+      "id": "delivery-time",
+      "category": "Shipping & Delivery",
+      "q": "How long does delivery take?",
+      "a": "Estimated delivery time is {eta}. Actual timing can vary slightly depending on your location and courier delays.",
+      "quick": true
+    },
+    {
+      "id": "delivery-charges",
+      "category": "Shipping & Delivery",
+      "q": "What are the delivery charges?",
+      "a": "Delivery is free when your order value is {prepaid} or more, for both Prepaid and COD. Below that, delivery costs ₹59. A free-delivery coupon also makes delivery free. The exact amount is shown in your order review before you pay. Details are in our [Shipping Policy](shipping-policy.html).",
+      "quick": true
+    },
+    {
+      "id": "tracking",
+      "category": "Shipping & Delivery",
+      "q": "How can I track my order?",
+      "a": "You can see the status of every order under My Orders after you log in. After dispatch we also share the courier and tracking details with you whenever they are available.",
+      "quick": false
+    },
+    {
+      "id": "return-policy",
+      "category": "Returns & Refunds",
+      "q": "What is your return and replacement policy?",
+      "a": "We do not offer refunds, but we replace items that arrive damaged, wrong or missing. Request within 48 hours of delivery from My Orders (or on WhatsApp) with your Order ID and a continuous unboxing video. See the [Return & Refund Policy](return-policy.html) for details.",
+      "quick": true
+    },
+    {
+      "id": "refunds",
+      "category": "Returns & Refunds",
+      "q": "Do you give refunds?",
+      "a": "No, we do not give refunds. We offer a replacement for damaged, wrong or missing items when you send an unboxing video within 48 hours of delivery. If the item is out of stock, we offer a similar product or store credit. See the [Return & Refund Policy](return-policy.html).",
+      "quick": false
+    },
+    {
+      "id": "real-gold",
+      "category": "Products & Care",
+      "q": "Is the jewellery real gold or silver?",
+      "a": "Our pieces are artificial (fashion) jewellery crafted from metal alloys, plated finishes, beads and stones. They are designed to look elegant at an affordable price and are not solid gold or silver.",
+      "quick": false
+    },
+    {
+      "id": "jewellery-care",
+      "category": "Products & Care",
+      "q": "How do I take care of my jewellery?",
+      "a": "Keep your jewellery away from water, perfume, sweat and harsh chemicals. Put it on last and take it off first, wipe it gently with a soft dry cloth, and store each piece separately in a dry pouch or box. Product-specific care tips are listed on every product page.",
+      "quick": false
+    },
+    {
+      "id": "photo-colour",
+      "category": "Products & Care",
+      "q": "Will the product look exactly like the photos?",
+      "a": "We try to show colours as accurately as possible, but slight differences can occur because of lighting and screen settings.",
+      "quick": false
+    },
+    {
+      "id": "stock-notify",
+      "category": "Products & Care",
+      "q": "How do I know if an item is in stock?",
+      "a": "Every product shows its stock status. 'Only N Left' means limited stock. If a piece is out of stock, tap 'Notify Me' to message us and we will let you know when it is back.",
+      "quick": false
+    },
+    {
+      "id": "use-coupon",
+      "category": "Coupons & Offers",
+      "q": "How do I use a coupon code?",
+      "a": "Enter your coupon code in the coupon box on the cart or checkout page and tap Apply. The discount appears in your order review. A coupon cannot be combined with an offer price.",
+      "quick": false
+    },
+    {
+      "id": "coupon-not-working",
+      "category": "Coupons & Offers",
+      "q": "Why is my coupon not working?",
+      "a": "The coupon box shows the exact reason. Common ones: your cart is below the minimum order value, the coupon has expired, it works only with UPI prepaid or only with COD, it applies only to certain categories, or it was already used on this device.",
+      "quick": false
+    },
+    {
+      "id": "coupon-delivery",
+      "category": "Coupons & Offers",
+      "q": "Does a coupon change the delivery charges?",
+      "a": "The free-delivery limit ({prepaid}) is checked on your cart total before the coupon discount. Coupons do not reduce the COD booking charge.",
+      "quick": false
+    },
+    {
+      "id": "contact",
+      "category": "Contact",
+      "q": "How can I contact you?",
+      "a": "Visit our [Contact page](contact.html) to reach us on WhatsApp, email, Instagram or YouTube. WhatsApp is for questions and help only; orders are placed on the website.",
+      "quick": false
+    },
+    {
+      "id": "make-offer",
+      "category": "Coupons & Offers",
+      "q": "Can I bargain on the price?",
+      "a": "On products that show a 'Make an offer' button, log in, enter the price you would like to pay and send it. Very low offers are declined at once, good offers may be accepted immediately, and others are shown to us and answered within 5 minutes. If we accept or send a counter price, you get 30 minutes to complete the order at that price for one piece. You can make up to 3 offers per day, and an offer price cannot be combined with a coupon.",
+      "quick": false
+    }
+  ]
 }
