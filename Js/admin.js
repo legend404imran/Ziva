@@ -17,7 +17,8 @@ const TT={home:'Home',orders:'Orders',products:'Products',pays:'Payments',more:'
 const startOffers=()=>import('./admin/offers.js').then(m=>m.startWatch({open:ext})).catch(()=>{}),stopOffers=()=>import('./admin/offers.js').then(m=>m.stopWatch()).catch(()=>{});
 const tab=(n,t)=>{if(t!=='Offers'&&location.hash==='#offers')history.replaceState(null,'',location.pathname+location.search);document.querySelectorAll('#nav [data-tab]').forEach(e=>e.classList.toggle('on',e.dataset.tab===n));const p=$('#pt');if(p)p.textContent=t||TT[n]||'Admin';window.scrollTo(0,0)};
 const cf=async o=>(await import('./admin/ui.js')).confirmBox(o);
-const ext=async(n,a)=>{document.body.classList.remove('full');const m=EX[n];if(m)tab(m[0],m[1]);try{const x=await import('./admin/'+n+'.js');return await x.mount(A,{home:dash,openInvoice:view,createInvoice:fromOrder,fail,open:ext},a)}catch(e){fail(e)}};
+const ext=(n,a)=>{rec({k:'e',n,a});return ext0(n,a)};
+const ext0=async(n,a)=>{document.body.classList.remove('full');const m=EX[n];if(m)tab(m[0],m[1]);try{const x=await import('./admin/'+n+'.js');return await x.mount(A,{home:dash,openInvoice:view,createInvoice:fromOrder,fail,open:ext},a)}catch(e){fail(e)}};
 let DN='',OR=[],CO=null;
 const fail=e=>{const c=(e&&e.code)||'',g=e&&e.message||'',m=c==='permission-denied'||/permission/i.test(g)?'Firebase blocked this action (permission denied). Publish the security rules and make sure you are logged in with the admin email.':c==='unavailable'?'No connection to Firebase. Check your internet and try again.':c==='failed-precondition'||c==='not-found'?'The Firestore database is not ready. Create it in the Firebase console first.':g||'Something went wrong.';if($('#nt'))note(m,1);else A.insertAdjacentHTML('afterbegin',`<p class="er">${esc(m)}</p>`)};
 const ts=x=>{try{const d=x&&x.toDate?x.toDate():new Date(x);return d.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch{return''}};
@@ -92,18 +93,18 @@ const G={new:()=>{E=null;W=blank();draw()},home:dash,out:async()=>{try{const x=a
  ordx:async()=>{if(await cf({title:'Cancel this order?',okText:'Cancel order',danger:true})){try{const f=await FS();await f.updateDoc(f.doc(f.db,'orders',CO.id),{status:'cancelled'});CO.status='cancelled';orderV(CO)}catch(e){fail(e)}}},
  owa:()=>{const c=CO.customer||{},p=String(c.phone||'').replace(/\D/g,'');window.open(`https://wa.me/${p.length===10?'91'+p:p}?text=`+encodeURIComponent(`Hi ${c.name||''}, this is Zayumi Jewels about your order ${CO.id}.`),'_blank','noopener')},
  mig:async()=>{let n=0;try{for(const inv of ls('zayumi_inv',[])){if(I.some(x=>x.no===inv.no))continue;await put(inv);I.push(inv);n++}}catch(e){fail(e);return}I.sort((x,y)=>num(x)-num(y));localStorage.setItem('zayumi_mig','1');dash();note(`Uploaded ${n} invoice(s) to the cloud.`)},retry:()=>location.reload()};
-/* Back button: from any inner screen go to Home instead of leaving the admin page */
-let GD=0,SD=0;
-const guardOn=()=>{if(!GD){GD=1;try{history.pushState({zg:1},'')}catch{}}};
-const inner=()=>{const t=document.querySelector('#nav [data-tab].on');return SD||location.hash==='#offers'||(t&&t.dataset.tab!=='home')||document.body.classList.contains('full')};
-window.addEventListener('popstate',()=>{if(!document.body.classList.contains('authed'))return;if(inner()){SD=0;GD=0;if(location.hash==='#offers')history.replaceState(null,'',location.pathname+location.search);dash();guardOn()}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t&&t.closest('#a,#nav,#top')){SD=t.dataset.go==='home'?0:1}},true);
 window.addEventListener('hashchange',()=>{if(location.hash==='#offers'&&document.body.classList.contains('authed'))ext('offers')});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t&&t.closest('#a,#nav,#top')&&G[t.dataset.go]){e.preventDefault();G[t.dataset.go](t)}});
+/* Back button = one step back (history stack of screens) */
+let STK=[{k:'h'}],RP=0,SKIP=0,CL=0;
+const rec=en=>{if(RP||CL)return;STK.push(en);try{history.pushState({zg:1},'')}catch{}};
+const show=en=>{RP=1;try{if(en.k==='e')ext0(en.n,en.a);else if(en.k==='g'&&G[en.key])G[en.key]({dataset:Object.assign({},en.ds),closest:()=>null,value:''});else dash()}catch{dash()}RP=0};
+const goHome=()=>{const n=STK.length-1;STK=[{k:'h'}];if(n>0){SKIP=1;history.go(-n)}dash()};
+window.addEventListener('popstate',()=>{if(SKIP){SKIP=0;return}if(!document.body.classList.contains('authed'))return;if(STK.length>1){STK.pop();show(STK[STK.length-1])}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t&&t.closest('#a,#nav,#top')&&G[t.dataset.go]){e.preventDefault();const k=t.dataset.go;if(k==='home'){goHome();return}if(k==='out'){G[k](t);return}rec({k:'g',key:k,ds:Object.assign({},t.dataset)});CL=1;try{G[k](t)}finally{CL=0}}});
 (async()=>{try{const m=await import('./admin/common.js');PR=((await m.loadJson('Data/products.json','Data/products.json'))||{}).products||[];CF=(await m.loadJson('Data/config.json','Data/config.json'))||{}}catch{}try{const x=await AU();x.onAuthStateChanged(x.auth,async u=>{
    if(!u){I=[];document.body.classList.remove('authed');stopOffers();auth(DN);DN='';return}
    if((u.email||'').toLowerCase()!==ADMIN){DN='This account does not have admin access.';await x.signOut(x.auth);return}
    if(!u.emailVerified){unv(x,u);return}
-   A.innerHTML='<p class="empty">Loading…</p>';try{await loadAll();document.body.classList.add('authed');startOffers();guardOn();location.hash==='#offers'?ext('offers'):dash()}catch(e){A.innerHTML='<div class="empty"><p class="er" id="nt"></p><p><button class="btn" data-go="retry">Retry</button> <button class="btn o" data-go="out">Logout</button></p></div>';fail(e)}})}
+   A.innerHTML='<p class="empty">Loading…</p>';try{await loadAll();document.body.classList.add('authed');startOffers();location.hash==='#offers'?ext('offers'):dash()}catch(e){A.innerHTML='<div class="empty"><p class="er" id="nt"></p><p><button class="btn" data-go="retry">Retry</button> <button class="btn o" data-go="out">Logout</button></p></div>';fail(e)}})}
  catch(e){A.innerHTML=`<p class="empty">Could not load Firebase. Check your internet connection and refresh.<br><small>${esc(e.message)}</small></p>`}})();
 })();
