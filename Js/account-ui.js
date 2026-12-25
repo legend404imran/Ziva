@@ -41,6 +41,17 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // required for account creation.
 const PHONE_RE = /^(\+?91)?[6-9]\d{9}$/;
 
+// Replacement request (no refunds): opens WhatsApp with the Order ID filled in.
+const REPLACE_WA = '6282298431688';
+function replacementHTML(o) {
+  const msg = 'Hi Zayumi Jewels, I want to request a replacement.\nOrder ID: ' + o.orderId + '\nProblem: (damaged / wrong item / missing item)\nI am sending my unboxing video now.';
+  const url = 'https://wa.me/' + REPLACE_WA + '?text=' + encodeURIComponent(msg);
+  return `
+      <h3 class="zj-ord-subhead">Problem with your order?</h3>
+      <p class="zj-ord-addr">We offer replacement (no refund) for damaged, wrong or missing items. Request within <b>48 hours</b> of delivery and send your <b>unboxing video</b> (parcel seal, label and Order ID visible, one continuous video).</p>
+      <a class="btn" style="display:block;text-align:center" href="${url}" target="_blank" rel="noopener">Request replacement on WhatsApp</a>`;
+}
+
 function statusBox(el, msg, kind) {
   // kind: 'error' | 'success' | 'info'
   el.textContent = msg;
@@ -635,6 +646,7 @@ export function renderOrderDetail(container, payApi, orderId, { onBack } = {}) {
       </div>
       <h3 class="zj-ord-subhead">Delivery Address</h3>
       <p class="zj-ord-addr">${esc(c.name)}<br>${esc(c.phone)}<br>${esc(c.addr)}<br>${c.land ? esc(c.land) + '<br>' : ''}Pincode ${esc(c.pin)}</p>
+      ${o.status === 'delivered' ? replacementHTML(o) : ''}
     `;
   })();
 }
