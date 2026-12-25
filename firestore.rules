@@ -9,39 +9,52 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    // Orders: anyone can place one (create rule unchanged), only the admin can read or change them.
+    // One address entry in a customer's saved address book. (NEW — Phase 1/2)
+    function validAddress(a) {
+      return a is map
+        && a.keys().hasOnly(['label','name','phone','addr','pin','land','isDefault'])
+        && a.keys().hasAll(['name','phone','addr','pin'])
+        && a.name is string && a.name.size() <= 100
+        && a.phone is string && a.phone.size() <= 20
+        && a.addr is string && a.addr.size() <= 400
+        && a.pin is string && a.pin.size() <= 10
+        && (!a.keys().hasAny(['label']) || (a.label is string && a.label.size() <= 40))
+        && (!a.keys().hasAny(['land']) || (a.land is string && a.land.size() <= 150))
+        && (!a.keys().hasAny(['isDefault']) || a.isDefault is bool);
+    }
+
+    // Validates every element of the addresses list. Firestore rules do not
+    // support loops or recursive functions, so this is unrolled up to the
+    // max size enforced below (10). (NEW — Phase 1/2)
+    function validAddresses(list) {
+      return list is list && list.size() <= 10
+        && (list.size() < 1  || validAddress(list[0]))
+        && (list.size() < 2  || validAddress(list[1]))
+        && (list.size() < 3  || validAddress(list[2]))
+        && (list.size() < 4  || validAddress(list[3]))
+        && (list.size() < 5  || validAddress(list[4]))
+        && (list.size() < 6  || validAddress(list[5]))
+        && (list.size() < 7  || validAddress(list[6]))
+        && (list.size() < 8  || validAddress(list[7]))
+        && (list.size() < 9  || validAddress(list[8]))
+        && (list.size() < 10 || validAddress(list[9]));
+    }
+
+    // Orders: created ONLY by the payment server (Admin SDK) after a verified payment.
+    // Browsers can never create an order. Only the admin can read or change them.
+    // UNCHANGED from the current deployed rules.
     match /orders/{orderId} {
-      allow create: if request.resource.data.keys().hasOnly(['orderId','createdAt','status','customer','pay','items','subtotal','discount','coupon','codCharge','deliveryFree','deliveryNote','total','source'])
-        && request.resource.data.keys().hasAll(['orderId','createdAt','status','customer','pay','items','total'])
-        && request.resource.data.orderId == orderId
-        && request.resource.data.status == 'new'
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.pay in ['COD','UPI']
-        && request.resource.data.items is list
-        && request.resource.data.items.size() > 0
-        && request.resource.data.items.size() <= 30
-        && request.resource.data.customer is map
-        && request.resource.data.customer.keys().hasOnly(['name','phone','addr','pin','land'])
-        && request.resource.data.customer.name is string && request.resource.data.customer.name.size() <= 100
-        && request.resource.data.customer.phone is string && request.resource.data.customer.phone.size() <= 20
-        && request.resource.data.customer.addr is string && request.resource.data.customer.addr.size() <= 400
-        && request.resource.data.customer.pin is string && request.resource.data.customer.pin.size() <= 10
-        && request.resource.data.customer.land is string && request.resource.data.customer.land.size() <= 150
-        && request.resource.data.total is number && request.resource.data.total >= 0 && request.resource.data.total <= 1000000;
+      allow create: if false;
 
       allow read: if isAdmin();
 
-      // NEW: the admin browser may only change these fields. Customer data, items, prices, totals and
-      // the `payment` map (written only by the payment backend through the Admin SDK) are read-only here.
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','invoiceNo','adminNote','updatedAt'])
         && request.resource.data.status in ['new','confirmed','packed','shipped','delivered','invoiced','cancelled']
         && (!('adminNote' in request.resource.data) || (request.resource.data.adminNote is string && request.resource.data.adminNote.size() <= 500));
 
-      // NEW: orders are never deleted from the browser (history would be orphaned).
       allow delete: if false;
 
-      // NEW: append-only history. Create only, server timestamp, author must be the logged-in admin.
       match /history/{eventId} {
         allow read: if isAdmin();
         allow create: if isAdmin()
@@ -59,12 +72,98 @@ service cloud.firestore {
       }
     }
 
-    // Invoices: admin only (unchanged apart from the email_verified check inside isAdmin()).
+    // Payments: written only by the payment server. Admin can read. UNCHANGED.
+    match /payments/{paymentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Invoices: admin only. UNCHANGED.
     match /invoices/{invoiceNo} {
       allow read, write: if isAdmin();
     }
 
-    // Everything else is closed.
+    // Customers: profile + address book, one doc per signed-in customer. (NEW — Phase 1/2)
+    // Read and write are fully separate rule blocks; read never references
+    // request.resource (invalid/meaningless on a read anyway).
+    match /customers/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','name','email','phone','addresses','createdAt'])
+        && request.resource.data.keys().hasAll(['uid','name','email','phone','addresses','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string && request.resource.data.email.size() <= 150
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+        && request.resource.data.createdAt == request.time
+        && validAddresses(request.resource.data.addresses);
+
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.keys().hasOnly(['uid','name','email','phone','addresses','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string && request.resource.data.email.size() <= 150
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+        && validAddresses(request.resource.data.addresses);
+
+      allow delete: if false;
+    }
+
+    // Catalogue: products / coupons / settings written ONLY by the admin panel (versioned), public read
+    // so the storefront can show them. No one can delete these documents. (NEW — Admin Phase 2)
+    match /catalog/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() && docId in ['products','coupons','settings']
+        && request.resource.data.v == 1
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.token.email;
+      allow update: if isAdmin() && docId in ['products','coupons','settings']
+        && request.resource.data.v == resource.data.v + 1
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.token.email;
+      allow delete: if false;
+    }
+
+    // Offers (bargaining). Written ONLY by the payment server. The admin may read them. (NEW - Offers)
+    match /offers/{offerId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // offerRules/floors = private minimum prices (versioned, admin only, NEVER readable by customers).
+    match /offerRules/floors {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.v == 1
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.token.email;
+      allow update: if isAdmin()
+        && request.resource.data.v == resource.data.v + 1
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.token.email;
+      allow delete: if false;
+    }
+
+    // offerRules/config = the push (VAPID) public key. Exactly {vapidKey}. Admin only.
+    match /offerRules/config {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['vapidKey'])
+        && request.resource.data.vapidKey is string
+        && request.resource.data.vapidKey.size() <= 200;
+      allow delete: if false;
+    }
+
+    // Admin phone/browser push tokens. (NEW - Offers)
+    match /adminTokens/{tokenId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // Everything else (checkouts, utrs, idem, couponUses, rl) is server-only. UNCHANGED.
     match /{document=**} {
       allow read, write: if false;
     }
