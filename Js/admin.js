@@ -92,12 +92,18 @@ const G={new:()=>{E=null;W=blank();draw()},home:dash,out:async()=>{try{const x=a
  ordx:async()=>{if(await cf({title:'Cancel this order?',okText:'Cancel order',danger:true})){try{const f=await FS();await f.updateDoc(f.doc(f.db,'orders',CO.id),{status:'cancelled'});CO.status='cancelled';orderV(CO)}catch(e){fail(e)}}},
  owa:()=>{const c=CO.customer||{},p=String(c.phone||'').replace(/\D/g,'');window.open(`https://wa.me/${p.length===10?'91'+p:p}?text=`+encodeURIComponent(`Hi ${c.name||''}, this is Zayumi Jewels about your order ${CO.id}.`),'_blank','noopener')},
  mig:async()=>{let n=0;try{for(const inv of ls('zayumi_inv',[])){if(I.some(x=>x.no===inv.no))continue;await put(inv);I.push(inv);n++}}catch(e){fail(e);return}I.sort((x,y)=>num(x)-num(y));localStorage.setItem('zayumi_mig','1');dash();note(`Uploaded ${n} invoice(s) to the cloud.`)},retry:()=>location.reload()};
+/* Back button: from any inner screen go to Home instead of leaving the admin page */
+let GD=0,SD=0;
+const guardOn=()=>{if(!GD){GD=1;try{history.pushState({zg:1},'')}catch{}}};
+const inner=()=>{const t=document.querySelector('#nav [data-tab].on');return SD||location.hash==='#offers'||(t&&t.dataset.tab!=='home')||document.body.classList.contains('full')};
+window.addEventListener('popstate',()=>{if(!document.body.classList.contains('authed'))return;if(inner()){SD=0;GD=0;if(location.hash==='#offers')history.replaceState(null,'',location.pathname+location.search);dash();guardOn()}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t&&t.closest('#a,#nav,#top')){SD=t.dataset.go==='home'?0:1}},true);
 window.addEventListener('hashchange',()=>{if(location.hash==='#offers'&&document.body.classList.contains('authed'))ext('offers')});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t&&t.closest('#a,#nav,#top')&&G[t.dataset.go]){e.preventDefault();G[t.dataset.go](t)}});
 (async()=>{try{const m=await import('./admin/common.js');PR=((await m.loadJson('Data/products.json','Data/products.json'))||{}).products||[];CF=(await m.loadJson('Data/config.json','Data/config.json'))||{}}catch{}try{const x=await AU();x.onAuthStateChanged(x.auth,async u=>{
    if(!u){I=[];document.body.classList.remove('authed');stopOffers();auth(DN);DN='';return}
    if((u.email||'').toLowerCase()!==ADMIN){DN='This account does not have admin access.';await x.signOut(x.auth);return}
    if(!u.emailVerified){unv(x,u);return}
-   A.innerHTML='<p class="empty">Loading…</p>';try{await loadAll();document.body.classList.add('authed');startOffers();location.hash==='#offers'?ext('offers'):dash()}catch(e){A.innerHTML='<div class="empty"><p class="er" id="nt"></p><p><button class="btn" data-go="retry">Retry</button> <button class="btn o" data-go="out">Logout</button></p></div>';fail(e)}})}
+   A.innerHTML='<p class="empty">Loading…</p>';try{await loadAll();document.body.classList.add('authed');startOffers();guardOn();location.hash==='#offers'?ext('offers'):dash()}catch(e){A.innerHTML='<div class="empty"><p class="er" id="nt"></p><p><button class="btn" data-go="retry">Retry</button> <button class="btn o" data-go="out">Logout</button></p></div>';fail(e)}})}
  catch(e){A.innerHTML=`<p class="empty">Could not load Firebase. Check your internet connection and refresh.<br><small>${esc(e.message)}</small></p>`}})();
 })();
