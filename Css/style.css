@@ -53,3 +53,5 @@ a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button,inp
 .flg{height:72px;width:auto;margin:0 auto 12px;border-radius:8px}input,select,textarea{font-size:16px}
 #drawer{visibility:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}#drawer.on{visibility:visible;transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s}
 @media(min-width:760px){.logo img{height:54px}}
+
+.im{position:relative}.card.oos .im img{opacity:.4;filter:grayscale(.65)}.card.oos .ci{opacity:.65}.oosb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(42,36,29,.86);color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;border-radius:999px;white-space:nowrap;z-index:2}
