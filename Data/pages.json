@@ -2,8 +2,23 @@
   "about": {
     "title": "About Us",
     "body": [
-      "Zayumi Jewels is a boutique offering artificial jewellery: earrings, necklace sets, rings and bangles in elegant finishes, delivered across India.",
-      "Our pieces are fashion jewellery, made to look beautiful at an affordable price."
+      "Zayumi Jewels is an online jewellery store based in Bangalore. We offer fashion and artificial jewellery: earrings, necklaces, bracelets, rings and hair accessories, delivered across India.",
+      "The idea began in 2025 and Zayumi Jewels opened in September 2026. Our aim is simple: stylish, everyday jewellery at honest prices, with clear policies and friendly support.",
+      "We select our pieces from trusted suppliers and send every order to you from Bangalore. Our jewellery is fashion jewellery, not real gold or silver.",
+      "Zayumi Jewels was founded by Mohammed Imran, who leads the brand as Founder and CEO.",
+      "Co-Founder Nazmeen Fathima has been part of this journey from the very first idea. Her belief in this dream, her constant encouragement and her support at every step have shaped Zayumi Jewels into what it is today. This brand would not be the same without her, and we are deeply grateful.",
+      "Questions about an order or a product? Message us on WhatsApp from the Contact page. We are happy to help."
+    ],
+    "team": [
+      {
+        "name": "Mohammed Imran",
+        "role": "Founder & CEO"
+      },
+      {
+        "name": "Nazmeen Fathima",
+        "role": "Co-Founder",
+        "tag": "The heart and inspiration behind Zayumi Jewels"
+      }
     ]
   },
   "contact": {
