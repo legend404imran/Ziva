@@ -348,15 +348,17 @@ export function renderProfileEdit(container, { onBack } = {}) {
 
   const form = container.querySelector('[data-f="profile"]');
   const status = form.querySelector('.zj-acc-status');
+  form.name.addEventListener('input', () => { form.name.dataset.t = '1'; });
   container.querySelector('[data-go="back"]').addEventListener('click', e => { e.preventDefault(); onBack && onBack(); });
 
   (async () => {
     const user = await getCurrentCustomer();
     if (!user) return;
+    if (!form.name.value) form.name.value = user.displayName || '';
     const res = await getCustomerProfile(user.uid);
     if (res.ok) {
-      form.name.value = res.profile.name || '';
-      form.phone.value = res.profile.phone || '';
+      if (!form.name.value || !form.name.dataset.t) form.name.value = res.profile.name || form.name.value;
+      if (!form.phone.value) form.phone.value = res.profile.phone || '';
     }
   })();
 

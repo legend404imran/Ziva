@@ -326,7 +326,18 @@ export async function onCustomerAuthChange(callback) {
   return a.onAuthStateChanged(a.auth, callback);
 }
 
+let _ready = null;
 export async function getCurrentCustomer() {
   const a = await authx();
+  if (a.auth.currentUser) return a.auth.currentUser;
+  // Wait once for Firebase to restore the saved session (avoids a fake
+  // "logged out" flash on reload / back navigation).
+  if (!_ready) {
+    _ready = (a.auth.authStateReady
+      ? a.auth.authStateReady()
+      : new Promise(res => { const un = a.onAuthStateChanged(a.auth, () => { un(); res(); }); })
+    ).catch(() => {});
+  }
+  await Promise.race([_ready, new Promise(r => setTimeout(r, 4000))]);
   return a.auth.currentUser || null;
 }
