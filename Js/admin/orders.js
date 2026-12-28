@@ -40,7 +40,10 @@ let lk='';const idLookup=async()=>{const q=S.q.trim().toUpperCase();if(!/^ZJ-[A-
 const histOf=async id=>{const f=await FS();return(await f.getDocs(f.query(f.collection(f.doc(f.db,'orders',id),'history'),f.orderBy('at','desc'),f.limit(50)))).docs.map(d=>d.data())};
 // Status/note changes: ONE atomic batch = order update (status/adminNote only) + append-only history entry.
 const write=async(o,patch,ev)=>{const f=await FS(),a=await AUTH(),who=a.auth.currentUser&&a.auth.currentUser.email,ref=f.doc(f.db,'orders',o.id),b=f.writeBatch(f.db);
- b.update(ref,{...patch,updatedAt:f.serverTimestamp()});b.set(f.doc(f.collection(ref,'history')),{at:f.serverTimestamp(),by:who,...ev});await b.commit()};
+ b.update(ref,{...patch,updatedAt:f.serverTimestamp()});b.set(f.doc(f.collection(ref,'history')),{at:f.serverTimestamp(),by:who,...ev});
+ const NM={confirmed:['Order confirmed','Your order is confirmed and will be packed soon.'],packed:['Order packed','Your order is packed and ready to ship.'],shipped:['Order shipped','Your order is on its way to you.'],delivered:['Order delivered','Your order was delivered. If something is wrong, request a replacement from My Orders within 48 hours.'],cancelled:['Order cancelled','Your order was cancelled. Message us on WhatsApp if you have questions.']};
+ if(ev&&ev.type==='status'&&o.uid&&NM[ev.to])b.set(f.doc(f.collection(f.doc(f.db,'customers',String(o.uid)),'notifications')),{title:NM[ev.to][0],body:NM[ev.to][1]+' Order '+o.id+'.',type:'order',orderId:String(o.id),createdAt:f.serverTimestamp(),read:false});
+ await b.commit()};
 export const showOrder=async(root,ctx,o,back)=>{await cssOnce();
  const c=o.customer||{},its=o.items||[],m=money(o),p=readPayment(o),F=flags(o,dupUtrs(S.rows)),done=o.status==='cancelled',paid=p.status==='paid';
  const rw=(k,v,x='')=>`<p class="tot ${x}"><span>${k}</span><b>${v}</b></p>`;

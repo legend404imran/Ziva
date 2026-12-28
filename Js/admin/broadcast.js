@@ -1,0 +1,12 @@
+// Broadcast: send a message to the notification bell of every logged-in customer. Last 10 are listed; delete if needed.
+import{$,esc,ts,FS,cssOnce}from'./common.js';
+import{toast,confirmBox}from'./ui.js';
+export const mount=async root=>{document.body.classList.remove('full');await cssOnce();
+ const draw=async()=>{let rows=[];try{const f=await FS();rows=(await f.getDocs(f.query(f.collection(f.db,'broadcasts'),f.orderBy('createdAt','desc'),f.limit(10)))).docs.map(d=>({id:d.id,...d.data()}))}catch{}
+  root.innerHTML=`<div class="zadm"><p><a href="#" data-go="more">← More</a></p><div class="inv fm"><h3>Send to all customers</h3><p class="mu">Shows in the 🔔 bell of every logged-in customer. Keep it short.</p><label>Title (max 60)<input id="bt" maxlength="60"></label><label>Message (max 300)<textarea id="bb" maxlength="300" rows="4"></textarea></label><button class="btn" id="bs">Send</button></div>
+  <h3 style="margin:18px 0 8px">Recent broadcasts</h3><div class="lst">${rows.length?rows.map(r=>`<div class="ir"><span><b>${esc(r.title)}</b><br>${esc(r.body)}<br><span class="mu">${esc(ts(r.createdAt))}</span></span><button class="btn o sm" data-del="${esc(r.id)}">Delete</button></div>`).join(''):'<p class="mu">Nothing sent yet.</p>'}</div></div>`;
+  $('#bs',root).onclick=async()=>{const t=$('#bt',root).value.trim(),b=$('#bb',root).value.trim();if(!t||!b){toast('Write a title and a message');return}
+   if(!await confirmBox({title:'Send to all customers?',text:t,okText:'Send',cancelText:'Cancel'}))return;
+   try{const f=await FS();await f.addDoc(f.collection(f.db,'broadcasts'),{title:t,body:b,createdAt:f.serverTimestamp()});toast('Sent');draw()}catch{toast('Could not send. Please try again.')}};
+  root.querySelectorAll('[data-del]').forEach(x=>x.onclick=async()=>{if(!await confirmBox({title:'Delete this broadcast?',okText:'Delete',cancelText:'Keep',danger:true}))return;try{const f=await FS();await f.deleteDoc(f.doc(f.db,'broadcasts',x.dataset.del));draw()}catch{toast('Could not delete')}})};
+ draw()};
