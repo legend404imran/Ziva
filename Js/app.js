@@ -237,7 +237,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
 {const hp=document.createElement('button');hp.type='button';hp.className='zj-asst-btn';hp.setAttribute('aria-label','Help');hp.textContent='\u{1F4AC}';document.body.appendChild(hp);
 const hh=()=>{hp.style.display=/^#\/(checkout|pay)/.test(location.hash)?'none':''};hh();addEventListener('hashchange',hh);
 hp.onclick=async()=>{try{const m=await import('./assistant.js');hp.remove();removeEventListener('hashchange',hh);m.mountHelpButton({C,products:P,faqs:{categories:FC,faqs:FQ},pages:PG,getUser:()=>CU,payApi:C.payApi,getToken:async()=>CU?await CU.getIdToken():null,money,go:h=>{location.hash=h},getContext:()=>{const x=location.hash.match(/^#\/p\/([^/?]+)/);return{page:location.hash,productId:x?decodeURIComponent(x[1]):null,orderId:null}}})}catch(e){toast&&toast('Help is unavailable right now. Please try again.')}}}
- import('./account-ui.js').then(m=>m.bootAccountSession(u=>{CU=u;accNav()})).catch(()=>{});
+ import('./account-ui.js').then(m=>m.bootAccountSession(u=>{CU=u;accNav();import('./notify.js').then(n=>n.setUser(u)).catch(()=>{})})).catch(()=>{});
  let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
  $('#inst').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('#inst').hidden=true};
  if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
