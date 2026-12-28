@@ -67,3 +67,14 @@ a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button,inp
 .bpn .bi{display:block;padding:12px 16px;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none}.bpn .bi.un{background:#faf3e6}.bpn .bi b{display:block;margin-bottom:2px}.bpn .bi span{display:block;font-size:14px;line-height:1.4}.bpn .bi i{display:block;font-size:12px;color:var(--mu);font-style:normal;margin-top:4px}.bpn .be{padding:22px 16px;text-align:center;color:var(--mu);margin:0}
 
 .zj-spin{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 8px;color:var(--mu);font-size:14px;text-align:center}.zj-spin i{width:30px;height:30px;border-radius:50%;border:3px solid var(--ln);border-top-color:var(--gd);animation:zjs .8s linear infinite}@keyframes zjs{to{transform:rotate(360deg)}}
+
+.srch{background:none;border:0;color:inherit;cursor:pointer;padding:8px;display:inline-grid;place-items:center}
+#sov{position:fixed;inset:0;z-index:70;background:rgba(42,36,29,.45)}
+#sov .sbx{display:flex;gap:8px;align-items:center;background:#fff;padding:12px 14px;box-shadow:0 8px 24px rgba(42,36,29,.18)}
+#sov #sq{flex:1;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--ln);border-radius:var(--r);outline:0;background:var(--bg)}#sov #sq:focus{border-color:var(--gd)}
+#sov #sx{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:inherit;padding:4px 10px}
+#sov #sr{background:#fff;max-height:calc(100vh - 90px);overflow:auto;padding:4px 14px 14px}
+#sov .sri{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none}#sov .sri img{width:52px;height:64px;object-fit:cover;border-radius:8px;flex:none}#sov .sri b{display:block;font-weight:500}#sov .sri i{font-style:normal;color:var(--mu);font-size:13px}
+#sov .sall{display:block;text-align:center;padding:14px 0 4px;color:var(--gd)}#sov .sno{text-align:center;color:var(--mu);padding:18px 0}
+#sov .sch{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}#sov .sch a{border:1px solid var(--ln);border-radius:99px;padding:8px 16px;color:inherit;text-decoration:none}
+.sflt{text-align:center;color:var(--mu);margin:0 0 14px}.sflt a{color:var(--gd);margin-left:8px}
