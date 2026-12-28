@@ -143,7 +143,7 @@ const layer=el=>{if(LY){LY.remove();LY=null}LY=el;document.body.append(el);histo
 const closeLayer=()=>{if(!LY)return;LY.remove();LY=null;if(history.state&&history.state.ly)history.back()};
 addEventListener('popstate',()=>{if(LY){LY.remove();LY=null}});
 const ask=(id,v)=>{const p=pid(id);if(!p)return;const d=document.createElement('div');d.id='cm';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(42,36,29,.5);display:grid;place-items:center;padding:20px';
- d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Remove from cart" style="background:var(--iv);border-radius:var(--r);padding:22px;width:min(92vw,360px);display:grid;gap:10px"><h3 style="font-size:22px">${esc(p.name)}</h3><p class="mu" style="font-size:14px">Remove this item from your cart, or move it to your wishlist?</p><button class="btn" data-ra="rm">Remove</button><button class="btn o" data-ra="wl">Move to Wishlist</button><button class="btn o" data-ra="x">Cancel</button></div>`;
+ d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Remove from cart" style="background:var(--iv);border-radius:var(--r);padding:22px;width:min(92vw,360px);display:grid;gap:10px"><h3 style="font-size:22px">${esc(p.name)}</h3><p class="mu" style="font-size:14px">Remove this item from your cart, or move it to your wishlist?</p><button class="btn o" data-ra="rm">Remove</button><button class="btn" data-ra="wl">Move to Wishlist</button><button class="btn o" data-ra="x">Cancel</button></div>`;
  d.onclick=e=>{const a=e.target.closest('[data-ra]'),k=a?a.dataset.ra:e.target===d?'x':'';if(!k)return;
   if(k!=='x'){const i=cart.findIndex(l=>l.id===id&&l.v===v);if(i>=0)cart.splice(i,1);if(k==='wl'&&!wish.includes(id))wish.push(id);sync();toast(k==='wl'?'Moved to wishlist':'Removed from cart')}
   closeLayer();if(k!=='x')cartV()};layer(d)};
@@ -237,7 +237,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
 {const hp=document.createElement('button');hp.type='button';hp.className='zj-asst-btn';hp.setAttribute('aria-label','Help');hp.textContent='\u{1F4AC}';document.body.appendChild(hp);
 const hh=()=>{hp.style.display=/^#\/(checkout|pay)/.test(location.hash)?'none':''};hh();addEventListener('hashchange',hh);
 hp.onclick=async()=>{try{const m=await import('./assistant.js');hp.remove();removeEventListener('hashchange',hh);m.mountHelpButton({C,products:P,faqs:{categories:FC,faqs:FQ},pages:PG,getUser:()=>CU,payApi:C.payApi,getToken:async()=>CU?await CU.getIdToken():null,money,go:h=>{location.hash=h},getContext:()=>{const x=location.hash.match(/^#\/p\/([^/?]+)/);return{page:location.hash,productId:x?decodeURIComponent(x[1]):null,orderId:null}}})}catch(e){toast&&toast('Help is unavailable right now. Please try again.')}}}
- import('./account-ui.js').then(m=>m.bootAccountSession(u=>{CU=u;accNav();import('./notify.js').then(n=>n.setUser(u)).catch(()=>{})})).catch(()=>{});
+ import('./account-ui.js').then(m=>m.bootAccountSession(u=>{CU=u;accNav();import('./notify.js').then(n=>n.setUser(u)).catch(()=>{});import('./orders-api.js').then(m=>{m.clearOrderCache();if(u&&C&&C.payApi)m.prefetchMyOrders(C.payApi)}).catch(()=>{})})).catch(()=>{});
  let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
  $('#inst').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('#inst').hidden=true};
  if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});

@@ -35,10 +35,21 @@ async function call(payApi, path, body) {
   return d;
 }
 
+// Small in-memory cache so My Orders opens instantly; fresh data is fetched in the background.
+let LC = null; const OC = {};
+export const cachedOrders = () => LC;
+export const cachedOrder = id => OC[id] || null;
+export const clearOrderCache = () => { LC = null; for (const k in OC) delete OC[k]; };
+export const prefetchMyOrders = payApi => { fetchMyOrders(payApi).catch(() => {}); };
+
 export async function fetchMyOrders(payApi) {
-  return call(payApi, 'my_orders', {});
+  const r = await call(payApi, 'my_orders', {});
+  if (r && r.ok) LC = r;
+  return r;
 }
 
 export async function fetchMyOrder(payApi, orderId) {
-  return call(payApi, 'my_order', { orderId });
+  const r = await call(payApi, 'my_order', { orderId });
+  if (r && r.ok) OC[orderId] = r;
+  return r;
 }

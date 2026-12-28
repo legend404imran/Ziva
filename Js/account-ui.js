@@ -27,7 +27,7 @@ import {
   deleteAddress,
   setDefaultAddress
 } from './customer-auth.js';
-import { fetchMyOrders, fetchMyOrder } from './orders-api.js';
+import { fetchMyOrders, fetchMyOrder, cachedOrders, cachedOrder } from './orders-api.js';
 
 // ---- tiny local helpers (self-contained — no dependency on app.js internals) ----
 function esc(s) {
@@ -567,16 +567,18 @@ export function renderMyOrders(container, payApi, { onOpenOrder, onShopNow, onBa
   container.innerHTML = `
     <div class="zj-acc-card">
       <h2 class="zj-acc-title">My Orders</h2>
-      <div data-body><p class="zj-acc-switch zj-acc-muted">Loading your orders…</p></div>
+      <div data-body><div class="zj-spin"><i></i><span>Loading your orders… the first time can take a few seconds. Please stay on this page.</span></div></div>
       <p class="zj-acc-switch"><a href="#" data-go="back">Back to My Account</a></p>
     </div>`;
   const body = container.querySelector('[data-body]');
   container.querySelector('[data-go="back"]').addEventListener('click', e => { e.preventDefault(); onBack && onBack(); });
 
   async function load() {
-    body.innerHTML = '<p class="zj-acc-switch zj-acc-muted">Loading your orders…</p>';
+    const hit = cachedOrders();
+    if (hit) paint(hit); else body.innerHTML = '<div class="zj-spin"><i></i><span>Loading your orders… the first time can take a few seconds. Please stay on this page.</span></div>';
     const res = await fetchMyOrders(payApi);
     if (!res.ok) {
+      if (hit) return;
       if (res.error === 'login_required') {
         body.innerHTML = '<div class="zj-acc-status zj-acc-status--info">Please log in again.</div><div data-relogin></div>';
         renderLogin(body.querySelector('[data-relogin]'), { onSuccess: load });
@@ -586,6 +588,9 @@ export function renderMyOrders(container, payApi, { onOpenOrder, onShopNow, onBa
       body.querySelector('[data-retry]').addEventListener('click', load);
       return;
     }
+    paint(res);
+  }
+  function paint(res) {
     const orders = res.orders || [];
     if (!orders.length) {
       body.innerHTML = '<p class="zj-acc-switch zj-acc-muted">No orders yet.</p><button type="button" class="zj-acc-btn" data-shop>Shop Now</button>';
@@ -602,14 +607,16 @@ export function renderOrderDetail(container, payApi, orderId, { onBack } = {}) {
   container.innerHTML = `
     <div class="zj-acc-card">
       <h2 class="zj-acc-title">Order Details</h2>
-      <div data-body><p class="zj-acc-switch zj-acc-muted">Loading…</p></div>
+      <div data-body><div class="zj-spin"><i></i><span>Loading your order…</span></div></div>
       <p class="zj-acc-switch"><a href="#" data-go="back">Back to My Orders</a></p>
     </div>`;
   const body = container.querySelector('[data-body]');
   container.querySelector('[data-go="back"]').addEventListener('click', e => { e.preventDefault(); onBack && onBack(); });
 
   (async () => {
-    const res = await fetchMyOrder(payApi, orderId);
+    const hit = cachedOrder(orderId);
+    const res = hit || await fetchMyOrder(payApi, orderId);
+    if (hit) fetchMyOrder(payApi, orderId).then(n => { if (n.ok && JSON.stringify(n.order) !== JSON.stringify(hit.order) && container.isConnected) renderOrderDetail(container, payApi, orderId, { onBack }); });
     if (!res.ok) {
       if (res.error === 'login_required') {
         body.innerHTML = '<div class="zj-acc-status zj-acc-status--info">Please log in again.</div><div data-relogin></div>';
