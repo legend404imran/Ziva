@@ -6,7 +6,7 @@ const money=n=>'₹'+Number(n).toLocaleString('en-IN');
 const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2A5.4 5.4 0 0112 6a5.4 5.4 0 019.6 5.8C19.5 16.4 12 21 12 21z"/></svg>';
 const PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#EFE3CC"/><path d="M200 190l52 42-52 84-52-84z" fill="none" stroke="#B8925A" stroke-width="4"/></svg>');
 const cs=s=>{const a=s.split('/'),f=a.pop();if(!a.length)return[];const d=a.join('/'),T=a.map(x=>x.charAt(0).toUpperCase()+x.slice(1).toLowerCase()).join('/');return[...new Set([d.toLowerCase()+'/'+f,T+'/'+f,d.toLowerCase()+'/'+f.toLowerCase()])].filter(x=>x!==s)};
-document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;const d=t.dataset;if(!d.q){d.o=t.getAttribute('src')||'';d.q=JSON.stringify(/^(data:|https?:)/.test(d.o)?[]:cs(d.o))}
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;const d=t.dataset;if(d.nw){const u=d.nw;delete d.nw;t.src=u;return}if(!d.q){d.o=t.getAttribute('src')||'';d.q=JSON.stringify(/^(data:|https?:)/.test(d.o)?[]:cs(d.o))}
  const q=JSON.parse(d.q);if(q.length){const n=q.shift();d.q=JSON.stringify(q);t.src=n;return}
  if(d.fb){const f=d.fb;delete d.fb;d.q=JSON.stringify(cs(f));t.src=f;return}
  if(d.f)return;d.f=1;if(t.closest('.gal')&&t.parentElement.children.length>1)t.remove();else t.src=PH},true);
@@ -16,8 +16,9 @@ const sTxt=p=>oos(p)?'Out of Stock':p.stock<=5?`Only ${p.stock} Left`:'In Stock'
 const pimg=(p,v)=>{const x=(p.variants||[]).find(z=>z.name===v);return x&&x.images&&x.images.length?x.images:p.images};
 const v0=p=>(p.variants&&p.variants[0]||{}).name||'';
 const wa=t=>`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`,nm=p=>wa(`Hi Zayumi Jewels, please notify me when "${p.name}" (ID: ${p.id}) is back in stock.`);
-const cld=s=>/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/[^/]/.test(s)&&!/\/upload\/[a-z]_/.test(s)?s.replace('/image/upload/','/image/upload/f_auto,q_auto,w_900/'):s;
-const img=(s,a='',f='')=>`<img src="${esc(cld(s))}" alt="${esc(a)}"${f&&f!==s?` data-fb="${esc(f)}"`:''} loading="lazy">`;
+const WM='l_text:Georgia_34_letter_spacing_6:ZAYUMI,co_rgb:ffffff,o_55/fl_layer_apply,g_south_east,x_22,y_18',isC=s=>/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/[^/]/.test(s)&&!/\/upload\/[a-z]_/.test(s);
+const cldP=s=>isC(s)?s.replace('/image/upload/','/image/upload/f_auto,q_auto,w_900/'):s,cld=s=>isC(s)?s.replace('/image/upload/','/image/upload/f_auto,q_auto,w_900/'+WM+'/'):s;
+const img=(s,a='',f='')=>`<img src="${esc(cld(s))}"${cld(s)!==cldP(s)?` data-nw="${esc(cldP(s))}"`:''} alt="${esc(a)}"${f&&f!==s?` data-fb="${esc(f)}"`:''} loading="lazy">`;
 const cats=()=>[...new Set(P.map(p=>p.category))];
 const lines=()=>cart.map(l=>{const b=pid(l.id);if(!b)return null;const on=!!l.oid&&l.q===1&&l.ot>Date.now()/1000;return{...l,p:on?{...b,price:Math.min(b.price,+l.op||b.price)}:b,oid:on?l.oid:''}}).filter(Boolean);
 // An accepted offer (from the offer system) becomes a one-piece cart line with a locked price. The server re-checks everything at checkout.
