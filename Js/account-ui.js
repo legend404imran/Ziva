@@ -317,10 +317,10 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue, on
 // =======================================================================
 export function bootAccountSession(onChange) {
   return onCustomerAuthChange(async user => {
+    onChange && onChange(user); // tell the app immediately (bell, header)
     if (user) {
-      await ensureCustomerProfile(user); // no-op if the doc already exists
+      ensureCustomerProfile(user).catch(() => {}); // background self-heal
     }
-    onChange && onChange(user);
   });
 }
 
