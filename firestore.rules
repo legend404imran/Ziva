@@ -115,6 +115,21 @@ service cloud.firestore {
 
     // Customer notifications (bell): created by the admin panel only. The owner can read them,
     // mark them read (only the `read` field) and delete them.
+    // Private coupons: created by the admin panel for ONE customer. Only that customer can read them.
+    // The payment server (Admin SDK) marks them used; browsers can never change them.
+    match /customers/{uid}/coupons/{code} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['code','type','value','minOrder','maxDiscount','payment','active','oncePerDevice','used','expires','createdAt'])
+        && request.resource.data.code == code
+        && request.resource.data.type in ['flat','percent','freeship']
+        && request.resource.data.value is number && request.resource.data.value >= 0
+        && request.resource.data.minOrder is number && request.resource.data.minOrder >= 0
+        && request.resource.data.used == false
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
     match /customers/{uid}/notifications/{nid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create: if isAdmin()
