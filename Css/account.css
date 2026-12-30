@@ -378,3 +378,13 @@
 .zj-ord-money p { display: flex; justify-content: space-between; margin: 6px 0; font-size: .88rem; color: var(--mu, #786f5c); }
 .zj-ord-money-total { font-size: 1rem !important; font-weight: 700; color: var(--tx, #241f17) !important; border-top: 1px solid var(--ln, #e6ddc9); padding-top: 8px; margin-top: 8px !important; }
 .zj-ord-addr { font-size: .9rem; color: var(--tx, #241f17); line-height: 1.6; }
+
+/* Google login, "or" divider, show/hide password eye */
+.zj-acc-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:10px 16px;border:1px solid var(--ln,#e7decd);border-radius:12px;background:#fff;color:#2a241d;font:500 15px/1.2 inherit;cursor:pointer;transition:box-shadow .15s,transform .1s}
+.zj-acc-g:hover{box-shadow:0 4px 12px rgba(0,0,0,.08)}.zj-acc-g:active{transform:scale(.98)}.zj-acc-g:disabled{opacity:.6;cursor:default}
+.zj-acc-or{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--mu,#7a6f60);font-size:13px}
+.zj-acc-or:before,.zj-acc-or:after{content:"";flex:1;height:1px;background:var(--ln,#e7decd)}
+.zj-pw{position:relative;display:block}.zj-pw input{padding-right:48px;width:100%}
+.zj-pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--mu,#7a6f60);cursor:pointer;border-radius:10px}
+.zj-pw button:hover{color:var(--gd,#b8964e)}
+.zj-acc-title+.zj-acc-g{margin-top:16px}
