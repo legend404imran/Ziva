@@ -14,6 +14,7 @@
 import {
   registerCustomer,
   loginCustomer,
+  loginWithGoogle,
   logoutCustomer,
   sendPasswordReset,
   resendVerificationEmail,
@@ -92,11 +93,50 @@ function setBusy(form, busy) {
 // =======================================================================
 // REGISTER
 // =======================================================================
+const G_SVG = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+const EYE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19C5.6 19 2 12 2 12a18.6 18.6 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const googleBlock = (label) => `<button type="button" class="zj-acc-g" data-go="google">${G_SVG}<span>${label}</span></button><div class="zj-acc-or"><span>or</span></div>`;
+
+// Eye icon to show / hide the password on every password box inside `root`.
+function addEyes(root) {
+  root.querySelectorAll('input[type="password"]').forEach(inp => {
+    const wrap = document.createElement('span');
+    wrap.className = 'zj-pw';
+    inp.replaceWith(wrap);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Show password');
+    btn.innerHTML = EYE;
+    btn.addEventListener('click', () => {
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.innerHTML = show ? EYE_OFF : EYE;
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+    wrap.append(inp, btn);
+  });
+}
+
+function wireGoogle(container, status, onSuccess) {
+  const gb = container.querySelector('[data-go="google"]');
+  gb.addEventListener('click', async () => {
+    gb.disabled = true;
+    statusBox(status, '', null);
+    const res = await loginWithGoogle();
+    gb.disabled = false;
+    if (res.ok && res.redirecting) return;
+    if (!res.ok) { if (!res.cancelled) statusBox(status, res.error, 'error'); return; }
+    onSuccess && onSuccess(res.user);
+  });
+}
+
 export function renderRegister(container, { onSuccess, onGoToLogin } = {}) {
   container.innerHTML = `
     <div class="zj-acc-card">
       <h2 class="zj-acc-title">Create your Zayumi account</h2>
       <p class="zj-acc-sub">Optional — you can always checkout as a guest too.</p>
+      ${googleBlock('Sign up with Google')}
       <form class="zj-acc-form" data-f="register">
         <label>Full name
           <input type="text" name="name" autocomplete="name" maxlength="100" required>
@@ -104,14 +144,8 @@ export function renderRegister(container, { onSuccess, onGoToLogin } = {}) {
         <label>Email
           <input type="email" name="email" autocomplete="email" maxlength="150" required>
         </label>
-        <label>Phone (optional)
-          <input type="tel" name="phone" autocomplete="tel" maxlength="15">
-        </label>
-        <label>Password
+        <label>Password (at least 6 characters)
           <input type="password" name="password" autocomplete="new-password" minlength="6" required>
-        </label>
-        <label>Confirm password
-          <input type="password" name="confirm" autocomplete="new-password" minlength="6" required>
         </label>
         <div class="zj-acc-status" hidden></div>
         <button type="submit" class="zj-acc-btn">Create account</button>
@@ -121,6 +155,8 @@ export function renderRegister(container, { onSuccess, onGoToLogin } = {}) {
 
   const form = container.querySelector('[data-f="register"]');
   const status = form.querySelector('.zj-acc-status');
+  addEyes(form);
+  wireGoogle(container, status, onSuccess);
 
   container.querySelector('[data-go="login"]').addEventListener('click', e => {
     e.preventDefault();
@@ -132,15 +168,12 @@ export function renderRegister(container, { onSuccess, onGoToLogin } = {}) {
     const fd = new FormData(form);
     const name = fd.get('name').trim();
     const email = fd.get('email').trim();
-    const phone = fd.get('phone').trim();
+    const phone = '';
     const password = fd.get('password');
-    const confirm = fd.get('confirm');
 
     if (!name) return statusBox(status, 'Please enter your name.', 'error');
     if (!EMAIL_RE.test(email)) return statusBox(status, 'Please enter a valid email address.', 'error');
-    if (phone && !PHONE_RE.test(phone.replace(/[\s-]/g, ''))) return statusBox(status, 'Please enter a valid 10-digit Indian mobile number.', 'error');
     if (password.length < 6) return statusBox(status, 'Password should be at least 6 characters.', 'error');
-    if (password !== confirm) return statusBox(status, 'Passwords do not match.', 'error');
 
     setBusy(form, true);
     statusBox(status, '', null);
@@ -165,6 +198,7 @@ export function renderLogin(container, { onSuccess, onGoToRegister, onGoToForgot
   container.innerHTML = `
     <div class="zj-acc-card">
       <h2 class="zj-acc-title">Log in to your account</h2>
+      ${googleBlock('Continue with Google')}
       <form class="zj-acc-form" data-f="login">
         <label>Email
           <input type="email" name="email" autocomplete="email" required>
@@ -182,6 +216,8 @@ export function renderLogin(container, { onSuccess, onGoToRegister, onGoToForgot
 
   const form = container.querySelector('[data-f="login"]');
   const status = form.querySelector('.zj-acc-status');
+  addEyes(form);
+  wireGoogle(container, status, onSuccess);
 
   container.querySelector('[data-go="forgot"]').addEventListener('click', e => { e.preventDefault(); onGoToForgot && onGoToForgot(); });
   container.querySelector('[data-go="register"]').addEventListener('click', e => { e.preventDefault(); onGoToRegister && onGoToRegister(); });

@@ -196,7 +196,7 @@ const faqV=r=>{const qp=(r&&r.q)||{},cs=FC.length?FC:[...new Set(FQ.map(f=>f.cat
 const accNav=()=>{$$('[data-r="account"] .acc-lbl').forEach(s=>s.textContent=CU?'My Account':'Login')};
 const accBox=()=>{$('#app').innerHTML='<div class="wrap narrow" id="acc"></div>';return $('#acc')};
 const loginV=async()=>{document.title='Log in — Zayumi Jewels';const m=await import('./account-ui.js');
- if(await m.getCurrentCustomer())return location.replace('#/account');
+ if(await m.getCurrentCustomer().catch(()=>null))return location.replace('#/account');
  m.renderLogin(accBox(),{onSuccess:u=>{CU=u;accNav();location.hash='#/account'},onGoToRegister:()=>location.hash='#/register',onGoToForgot:()=>location.hash='#/forgot'})};
 const registerV=async()=>{document.title='Create account — Zayumi Jewels';const m=await import('./account-ui.js');
  m.renderRegister(accBox(),{onSuccess:u=>{CU=u;accNav();setTimeout(()=>{if(R().p[0]==='register')location.hash='#/account'},1200)},onGoToLogin:()=>location.hash='#/login'})};

@@ -28,6 +28,9 @@ function friendlyError(err) {
     'auth/user-not-found': 'No account found with this email.',
     'auth/wrong-password': 'Incorrect password. Please try again.',
     'auth/invalid-credential': 'Incorrect email or password.',
+    'auth/account-exists-with-different-credential': 'This email already has an account. Please log in with your email and password.',
+    'auth/unauthorized-domain': 'Google login is not available on this address.',
+    'auth/popup-blocked': 'Your browser blocked the Google window. Please allow pop-ups and try again.',
     'auth/too-many-requests': 'Too many attempts. Please wait a bit and try again.',
     'auth/network-request-failed': 'Network error. Please check your connection and try again.'
   };
@@ -132,6 +135,32 @@ export async function loginCustomer({ email, password }) {
       profileSelfHealed: !!profile.created
     };
   } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+// One-tap Google login. A Google account always has a verified email, so there is no
+// verification step. Same profile self-heal as email login.
+export async function loginWithGoogle() {
+  try {
+    const a = await authx();
+    const provider = new a.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    let cred;
+    try {
+      cred = await a.signInWithPopup(a.auth, provider);
+    } catch (e) {
+      if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) {
+        await a.signInWithRedirect(a.auth, provider);   // page leaves; the session is picked up on return
+        return { ok: true, redirecting: true };
+      }
+      throw e;
+    }
+    await ensureCustomerProfile(cred.user);
+    return { ok: true, user: cred.user };
+  } catch (err) {
+    const c = err && err.code;
+    if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return { ok: false, cancelled: true, error: '' };
     return { ok: false, error: friendlyError(err) };
   }
 }
