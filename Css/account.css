@@ -388,3 +388,21 @@
 .zj-pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--mu,#7a6f60);cursor:pointer;border-radius:10px}
 .zj-pw button:hover{color:var(--gd,#b8964e)}
 .zj-acc-title+.zj-acc-g{margin-top:16px}
+
+/* My Payments */
+.zj-pay-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.zj-pay-tabs button{flex:1;border:1px solid var(--ln,#e3d9c3);background:#fff;border-radius:999px;padding:8px 10px;font:inherit;font-size:.82rem;color:var(--mu,#786f5c);cursor:pointer}
+.zj-pay-tabs button.on{background:var(--gd,#b8964e);border-color:var(--gd,#b8964e);color:#fff;font-weight:700}
+.zj-pay-pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:700;color:#fff;background:#b7791f}
+.zj-pay-pill--success{background:#2e9e52}.zj-pay-pill--failed{background:#c53030}.zj-pay-pill--pending{background:#b7791f}
+.zj-pay-note{margin:6px 0 10px;font-size:.85rem;color:var(--mu,#786f5c)}
+.zj-pay-top{display:flex;justify-content:space-between;align-items:center;font-size:1.3rem}
+.zj-pay-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0;font-size:.85rem}
+.zj-pay-dl dt{color:var(--mu,#786f5c)}.zj-pay-dl dd{margin:0;text-align:right;word-break:break-all;font-weight:600}
+.zj-pay-ov{position:fixed;inset:0;z-index:96;background:rgba(42,36,29,.5);display:flex;align-items:flex-end;justify-content:center}
+.zj-pay-sheet{background:#fffdf8;width:min(100%,460px);border-radius:18px 18px 0 0;padding:20px;display:grid;gap:10px;max-height:85vh;overflow:auto}
+.zwait{position:fixed;inset:0;z-index:99;background:rgba(42,36,29,.62);display:grid;place-items:center;padding:20px}
+.zwait-b{background:#fffdf8;border-radius:16px;padding:26px 22px;width:min(92vw,340px);text-align:center;display:grid;gap:10px;justify-items:center}
+.zwait-b h3{margin:0;font-size:1.2rem}.zwait-b p{margin:0;font-size:.88rem;color:#786f5c}
+.zwait-b i{width:42px;height:42px;border-radius:50%;border:4px solid #eadfc4;border-top-color:#b8964e;animation:zwsp 0.9s linear infinite}
+@keyframes zwsp{to{transform:rotate(360deg)}}
