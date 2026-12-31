@@ -1,4 +1,46 @@
 (()=>{
+const zStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__zip=e});
+{const st=document.createElement('style');st.textContent=`
+.zj-acc-menu{display:grid;gap:10px;margin:8px 0 18px}
+.zj-acc-menu a{position:relative;display:block;padding:14px 40px 14px 16px;background:#fff;border:1px solid #eadfc4;border-left:4px solid #b8964e;border-radius:14px;text-decoration:none;color:#241f17;box-shadow:0 2px 8px rgba(120,100,60,.08)}
+.zj-acc-menu a b{display:block;font-size:1rem;font-weight:600}
+.zj-acc-menu a small{display:block;font-size:.78rem;color:#786f5c;margin-top:3px}
+.zj-acc-menu a span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:1.5rem;color:#b8964e}
+.zj-acc-menu a:active{background:#f7f1e3}
+.zj-pay-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.zj-pay-tabs button{flex:1;border:1px solid #e3d9c3;background:#fff;border-radius:999px;padding:8px 10px;font:inherit;font-size:.82rem;color:#786f5c;cursor:pointer}
+.zj-pay-tabs button.on{background:#b8964e;border-color:#b8964e;color:#fff;font-weight:700}
+.zj-pay-pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:700;color:#fff;background:#b7791f}
+.zj-pay-pill--success{background:#2e9e52}.zj-pay-pill--failed{background:#c53030}.zj-pay-pill--pending{background:#b7791f}
+.zj-pay-note{margin:6px 0 10px;font-size:.85rem;color:#786f5c}
+.zj-pay-top{display:flex;justify-content:space-between;align-items:center;font-size:1.3rem}
+.zj-pay-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0;font-size:.85rem}
+.zj-pay-dl dt{color:#786f5c}.zj-pay-dl dd{margin:0;text-align:right;word-break:break-all;font-weight:600}
+.zj-pay-ov{position:fixed;inset:0;z-index:96;background:rgba(42,36,29,.5);display:flex;align-items:flex-end;justify-content:center}
+.zj-pay-sheet{background:#fffdf8;width:min(100%,460px);border-radius:18px 18px 0 0;padding:20px;display:grid;gap:10px;max-height:85vh;overflow:auto}
+.zwait,.zmod{position:fixed;inset:0;z-index:99;background:rgba(42,36,29,.62);display:grid;place-items:center;padding:20px}
+.zwait-b,.zmod-b{background:#fffdf8;border-radius:18px;padding:26px 22px;width:min(92vw,360px);text-align:center;display:grid;gap:10px;justify-items:center;border-top:4px solid #b8964e}
+.zwait-b h3,.zmod-b h3{margin:0;font-size:1.3rem}.zwait-b p,.zmod-b p{margin:0;font-size:.88rem;color:#786f5c}
+.zwait-b i{width:42px;height:42px;border-radius:50%;border:4px solid #eadfc4;border-top-color:#b8964e;animation:zwsp .9s linear infinite}
+@keyframes zwsp{to{transform:rotate(360deg)}}
+.zmod-i img{width:72px;height:72px;border-radius:16px}
+.zmod-b ol{text-align:left;margin:4px 0;padding-left:20px;display:grid;gap:6px;font-size:.92rem;color:#241f17}
+.zbtn{width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#b8964e,#d8bc84);cursor:pointer}
+.zg{position:fixed;inset:0;z-index:999;overflow:auto;background:radial-gradient(circle at 50% 0%,#3a2e1c,#0c0a09 70%);color:#f3e7c6;display:grid;place-items:center;padding:24px;text-align:center}
+.zg-in{max-width:420px;width:100%;display:grid;gap:18px;justify-items:center}
+.zg-in img{width:170px;border-radius:14px;box-shadow:0 0 40px rgba(184,150,78,.35)}
+.zg-in h1{margin:0;font-size:2rem;line-height:1.15;color:#e9d29a;font-weight:600}
+.zg-in p{margin:0;color:#cdbf9c;line-height:1.55;font-size:.95rem}
+.zg-k{letter-spacing:.3em;font-size:.7rem;color:#b8964e;text-transform:uppercase}
+.zg-t{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.zg-t div{border:1px solid #6b5a33;border-radius:14px;padding:14px 2px;background:rgba(255,255,255,.05)}
+.zg-t b{display:block;font-size:1.9rem;color:#fff;font-variant-numeric:tabular-nums;font-weight:600}
+.zg-t small{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:#b8964e}
+.zg-a{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.zg-a a{display:inline-block;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;font-size:.9rem;color:#fff;background:linear-gradient(135deg,#b8964e,#d8bc84)}
+.zg-a a.o{background:none;border:1px solid #6b5a33;color:#e9d29a}
+`;document.head.appendChild(st)}
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -245,6 +287,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
   const[CS,CPR,CCP]=await CG;window.__catalog={settings:!!CS,products:!!(CPR&&CPR.products&&CPR.products.length),coupons:!!CCP};
   if(CS){if(['cod','prepaid','both'].includes(CS.payMode))C.payMode=CS.payMode;for(const k of['deliveryCharge','codCharge','deliveryEstimate','whatsapp','email','instagram','youtube'])if(CS[k]!==undefined&&CS[k]!==null&&CS[k]!=='')C[k]=CS[k];if(CS.freeDelivery&&typeof CS.freeDelivery==='object')C.freeDelivery={...C.freeDelivery,...CS.freeDelivery}}
   if(CS){C.maintenance=CS.maintenance===true;C.maintMsg=CS.maintMsg||'';C.launchTimer=CS.launchTimer===true;C.launchDate=CS.launchDate||'2027-01-12T00:00'}
+  {const pv=/[?&]preview=1/.test(location.search);if(pv)try{sessionStorage.setItem('zj_preview','1')}catch{}let pw=false;try{pw=!!sessionStorage.getItem('zj_preview')}catch{}
+   const T=C.launchTimer&&C.launchDate?new Date(C.launchDate+(/[zZ]|[+-]\d\d:?\d\d$/.test(C.launchDate)?'':'+05:30')).getTime():0;const soon=isFinite(T)&&T>Date.now();
+   if(!pw&&(C.maintenance||soon)){const w=String(C.whatsapp||'').replace(/\D/g,''),ig=C.instagram&&C.instagram!=='#'?C.instagram:'';
+    const acts=`<div class="zg-a">${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener">WhatsApp us</a>`:''}${ig?`<a class="o" href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>`:''}</div>`;
+    const g=document.createElement('div');g.className='zg';
+    if(C.maintenance){g.innerHTML=`<div class="zg-in"><img src="Assets/Icons/icon-192.png" alt="Zayumi Jewels"><span class="zg-k">Zayumi Jewels</span><h1>We’ll be back soon</h1><p>${esc(C.maintMsg||'Our shop is under maintenance. Please visit again in a little while.')}</p>${acts}</div>`}
+    else{g.innerHTML=`<div class="zg-in"><img src="Assets/Icons/icon-192.png" alt="Zayumi Jewels"><span class="zg-k">Zayumi Jewels</span><h1>Grand Launch</h1><p>Our shop opens on ${esc(new Date(T).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}))}. Stay tuned for something beautiful.</p><div class="zg-t"><div><b id="zgD">00</b><small>Days</small></div><div><b id="zgH">00</b><small>Hours</small></div><div><b id="zgM">00</b><small>Min</small></div><div><b id="zgS">00</b><small>Sec</small></div></div>${acts}</div>`;
+     const tk=()=>{const d=T-Date.now();if(d<=0){location.reload();return}const p=n=>String(n).padStart(2,'0');$('#zgD').textContent=p(Math.floor(d/864e5));$('#zgH').textContent=p(Math.floor(d%864e5/36e5));$('#zgM').textContent=p(Math.floor(d%36e5/6e4));$('#zgS').textContent=p(Math.floor(d%6e4/1e3))};
+     setTimeout(()=>{tk();setInterval(tk,1000)},0)}
+    document.body.innerHTML='';document.body.appendChild(g);document.title=C.maintenance?'Under maintenance — Zayumi Jewels':'Grand Launch — Zayumi Jewels';
+    if(!window.__zgsw&&'serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});return}}
   if(C.payMode==='cod')pay='COD';else if(C.payMode==='prepaid')pay='UPI';
   let d=CPR&&Array.isArray(CPR.products)&&CPR.products.length?CPR:await J('Data/products.json');if(!d||!Array.isArray(d.products))throw new Error('Data/products.json — the "products" list is missing.');
   const num=x=>{const n=parseFloat(String(x??'').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
@@ -261,15 +314,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
 const hh=()=>{hp.style.display=/^#\/(checkout|pay)/.test(location.hash)?'none':''};hh();addEventListener('hashchange',hh);
 hp.onclick=async()=>{try{const m=await import('./assistant.js');hp.remove();removeEventListener('hashchange',hh);m.mountHelpButton({C,products:P,faqs:{categories:FC,faqs:FQ},pages:PG,getUser:()=>CU,payApi:C.payApi,getToken:async()=>CU?await CU.getIdToken():null,money,go:h=>{location.hash=h},getContext:()=>{const x=location.hash.match(/^#\/p\/([^/?]+)/);return{page:location.hash,productId:x?decodeURIComponent(x[1]):null,orderId:null}}})}catch(e){toast&&toast('Help is unavailable right now. Please try again.')}}}
  import('./account-ui.js').then(m=>m.bootAccountSession(u=>{CU=u;accNav();if(u)loadPC();else PCP=[];import('./notify.js').then(n=>n.setUser(u)).catch(()=>{});import('./orders-api.js').then(m=>{m.clearOrderCache();if(u&&C&&C.payApi)m.prefetchMyOrders(C.payApi)}).catch(()=>{})})).catch(()=>{});
- let ip;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
- addEventListener('appinstalled',()=>{ip=null;$('#inst').hidden=true;toast('App installed')});
- zinst=async()=>{if(standalone){toast('App is already installed');return}if(ip){ip.prompt();await ip.userChoice;ip=null;$('#inst').hidden=true;return}
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);alert(ios?'To install: tap the Share button, then "Add to Home Screen".':'To install: tap the Chrome menu (⋮) at the top right, then "Install app" or "Add to Home screen".')};
+ zinst=async()=>{if(zStandalone()){toast('App is already installed');return}if(window.__zip){const e=window.__zip;window.__zip=null;try{e.prompt();await e.userChoice}catch{}$('#inst').hidden=true;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const m=document.createElement('div');m.className='zmod';
+  m.innerHTML=`<div class="zmod-b" role="dialog" aria-modal="true"><div class="zmod-i"><img src="Assets/Icons/icon-192.png" alt=""></div><h3>Install Zayumi Jewels</h3><p>Add the shop to your home screen for faster access.</p><ol>${ios?'<li>Tap the <b>Share</b> button</li><li>Choose <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li>':'<li>Tap the <b>⋮ menu</b> at the top right of Chrome</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b></li><li>Tap <b>Install</b></li>'}</ol><button class="zbtn" type="button">Got it</button></div>`;
+  m.onclick=e=>{if(e.target===m||e.target.closest('.zbtn'))m.remove()};document.body.appendChild(m)};
+ if(window.__zip)$('#inst').hidden=false;addEventListener('beforeinstallprompt',()=>{$('#inst').hidden=false});addEventListener('appinstalled',()=>{window.__zip=null;$('#inst').hidden=true;toast('App installed')});
  $('#inst').onclick=()=>zinst();
- if(C.maintenance&&!/[?&]preview=1/.test(location.search)&&!sessionStorage.getItem('zj_preview')){const w=String(C.whatsapp||'').replace(/\D/g,'');const m=document.createElement('div');m.className='zj-maint';m.innerHTML=`<div><img src="Assets/Icons/icon-192.png" alt="Zayumi Jewels"><h1>We’ll be back soon</h1><p>${esc(C.maintMsg||'Zayumi Jewels is under maintenance. Please visit again in a little while.')}</p>${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener">Need help? WhatsApp us</a>`:''}</div>`;document.body.appendChild(m)}
- else if(/[?&]preview=1/.test(location.search))try{sessionStorage.setItem('zj_preview','1')}catch{}
- if(C.launchTimer&&C.launchDate){const T=new Date(C.launchDate+(/[zZ]|[+-]\d\d:?\d\d$/.test(C.launchDate)?'':'+05:30')).getTime();if(isFinite(T)&&T>Date.now()){const b=document.createElement('div');b.className='zj-launch';document.body.prepend(b);const tk=()=>{let d=T-Date.now();if(d<=0){b.remove();clearInterval(iv);return}const D=Math.floor(d/864e5),H=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4),S=Math.floor(d%6e4/1e3);b.innerHTML=`Grand launch in <b>${D}d ${String(H).padStart(2,'0')}h ${String(M).padStart(2,'0')}m ${String(S).padStart(2,'0')}s</b>`};const iv=setInterval(tk,1000);tk()}}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 })();
 })();
