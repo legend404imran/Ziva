@@ -53,3 +53,7 @@ export async function fetchMyOrder(payApi, orderId) {
   if (r && r.ok) OC[orderId] = r;
   return r;
 }
+
+export async function fetchMyPayments(payApi) {
+  return call(payApi, 'my_payments', {});
+}

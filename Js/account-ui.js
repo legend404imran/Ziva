@@ -28,7 +28,7 @@ import {
   deleteAddress,
   setDefaultAddress
 } from './customer-auth.js';
-import { fetchMyOrders, fetchMyOrder, cachedOrders, cachedOrder } from './orders-api.js';
+import { fetchMyOrders, fetchMyOrder, cachedOrders, cachedOrder, fetchMyPayments } from './orders-api.js';
 
 // ---- tiny local helpers (self-contained — no dependency on app.js internals) ----
 function esc(s) {
@@ -286,7 +286,7 @@ export function renderForgotPassword(container, { onGoToLogin } = {}) {
 // =======================================================================
 // ACCOUNT HOME (logged-in view: verification banner + logout)
 // =======================================================================
-export function renderAccountHome(container, user, { onLoggedOut, onContinue, onEditProfile, onManageAddresses, onManageOrders, onManageOffers } = {}) {
+export function renderAccountHome(container, user, { onLoggedOut, onContinue, onEditProfile, onManageAddresses, onManageOrders, onManageOffers, onManagePayments } = {}) {
   const verified = !!user.emailVerified;
   const initial = esc(((user.displayName || user.email || '?').trim().charAt(0) || '?').toUpperCase());
   container.innerHTML = `
@@ -305,6 +305,7 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue, on
       <div class="zj-acc-status" hidden data-resend-status></div>
       <div class="zj-acc-quicklinks">
         <a href="#" data-go="orders">My Orders</a>
+        <a href="#" data-go="payments">My Payments</a>
         <a href="#" data-go="offers">My Offers</a>
         <a href="#" data-go="profile">Edit Profile</a>
         <a href="#" data-go="addresses">Saved Addresses</a>
@@ -314,6 +315,7 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue, on
     </div>`;
 
   container.querySelector('[data-go="orders"]').addEventListener('click', e => { e.preventDefault(); onManageOrders && onManageOrders(); });
+  container.querySelector('[data-go="payments"]').addEventListener('click', e => { e.preventDefault(); onManagePayments && onManagePayments(); });
   container.querySelector('[data-go="offers"]').addEventListener('click', e => { e.preventDefault(); onManageOffers && onManageOffers(); });
   container.querySelector('[data-go="profile"]').addEventListener('click', e => { e.preventDefault(); onEditProfile && onEditProfile(); });
   container.querySelector('[data-go="addresses"]').addEventListener('click', e => { e.preventDefault(); onManageAddresses && onManageAddresses(); });
@@ -694,4 +696,81 @@ export function renderOrderDetail(container, payApi, orderId, { onBack } = {}) {
       ${o.status === 'delivered' ? replacementHTML(o) : ''}
     `;
   })();
+}
+
+
+// =======================================================================
+// MY PAYMENTS
+// =======================================================================
+export function renderMyPayments(container, payApi, { onOpenOrder, onBack } = {}) {
+  container.innerHTML = `
+    <div class="zj-acc-card">
+      <h2 class="zj-acc-title">My Payments</h2>
+      <div class="zj-pay-tabs" role="tablist">
+        <button type="button" class="on" data-t="all">All</button>
+        <button type="button" data-t="success">Success</button>
+        <button type="button" data-t="failed">Failed</button>
+        <button type="button" data-t="pending">Pending</button>
+      </div>
+      <div data-body><div class="zj-spin"><i></i><span>Loading your payments… Please wait.</span></div></div>
+      <p class="zj-acc-switch"><a href="#" data-go="back">Back to My Account</a></p>
+    </div>`;
+  const body = container.querySelector('[data-body]');
+  let rows = [], tab = 'all';
+  container.querySelector('[data-go="back"]').addEventListener('click', e => { e.preventDefault(); onBack && onBack(); });
+  container.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => {
+    tab = b.dataset.t;
+    container.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b));
+    paint();
+  }));
+  const open = (r) => {
+    const w = 'https://wa.me/6282298431688?text=' + encodeURIComponent('Hello, I need help with my payment. Payment ID: ' + r.paymentId + (r.orderId ? ' / Order: ' + r.orderId : ''));
+    const ov = document.createElement('div');
+    ov.className = 'zj-pay-ov';
+    ov.innerHTML = `<div class="zj-pay-sheet" role="dialog" aria-modal="true">
+      <div class="zj-pay-top"><b>${rupee(r.amount)}</b><span class="zj-pay-pill zj-pay-pill--${esc(r.group)}">${esc(r.label)}</span></div>
+      ${r.note ? `<p class="zj-pay-note">${esc(r.note)}</p>` : ''}
+      <dl class="zj-pay-dl">
+        <dt>Payment ID</dt><dd>${esc(r.paymentId)}</dd>
+        ${r.orderId ? `<dt>Order ID</dt><dd>${esc(r.orderId)}</dd>` : ''}
+        <dt>Type</dt><dd>${esc(r.pay === 'COD' ? 'COD booking charge' : 'Prepaid')}</dd>
+        <dt>Started</dt><dd>${esc(fmtDate(r.createdTs))}</dd>
+        ${r.paidTs ? `<dt>Paid</dt><dd>${esc(fmtDate(r.paidTs))}</dd>` : ''}
+        ${r.utrLast4 ? `<dt>UTR</dt><dd>••••••••${esc(r.utrLast4)}</dd>` : ''}
+      </dl>
+      ${r.orderId && r.group === 'success' ? '<button type="button" class="zj-acc-btn" data-ord>View order</button>' : ''}
+      <a class="zj-acc-btn zj-acc-btn--outline" style="text-align:center;text-decoration:none;display:block" href="${w}" target="_blank" rel="noopener">Contact support</a>
+      <button type="button" class="zj-acc-btn zj-acc-btn--outline" data-close>Close</button>
+    </div>`;
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    ov.querySelector('[data-close]').addEventListener('click', close);
+    const ob = ov.querySelector('[data-ord]');
+    if (ob) ob.addEventListener('click', () => { close(); onOpenOrder && onOpenOrder(r.orderId); });
+  };
+  function paint() {
+    const list = tab === 'all' ? rows : rows.filter(r => r.group === tab);
+    if (!list.length) { body.innerHTML = '<p class="zj-acc-switch zj-acc-muted">No payments here yet.</p>'; return; }
+    body.innerHTML = list.map((r, i) => `
+      <button type="button" class="zj-ord-card" data-i="${i}">
+        <div class="zj-ord-card-top"><span class="zj-ord-id">${rupee(r.amount)}</span><span class="zj-pay-pill zj-pay-pill--${esc(r.group)}">${esc(r.label)}</span></div>
+        <p class="zj-ord-date">${esc(fmtDate(r.createdTs))}</p>
+        <p class="zj-ord-pay">${esc(r.pay === 'COD' ? 'COD booking charge' : 'Prepaid')}${r.orderId ? ' · ' + esc(r.orderId) : ''}${r.utrLast4 ? ' · UTR ••' + esc(r.utrLast4) : ''}</p>
+        ${r.note ? `<p class="zj-ord-pay">${esc(r.note)}</p>` : ''}
+      </button>`).join('');
+    body.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => open(list[+b.dataset.i])));
+  }
+  async function load() {
+    body.innerHTML = '<div class="zj-spin"><i></i><span>Loading your payments… Please wait.</span></div>';
+    const res = await fetchMyPayments(payApi);
+    if (!res.ok) {
+      body.innerHTML = `<div class="zj-acc-status zj-acc-status--error">${esc(res.message)}</div><button type="button" class="zj-acc-btn zj-acc-btn--outline" data-retry>Retry</button>`;
+      body.querySelector('[data-retry]').addEventListener('click', load);
+      return;
+    }
+    rows = res.payments || [];
+    paint();
+  }
+  load();
 }
