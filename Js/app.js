@@ -40,6 +40,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__zip=e});
 .zg-a{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .zg-a a{display:inline-block;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;font-size:.9rem;color:#fff;background:linear-gradient(135deg,#b8964e,#d8bc84)}
 .zg-a a.o{background:none;border:1px solid #6b5a33;color:#e9d29a}
+#inst{display:none!important}
+.zann{position:relative;background:linear-gradient(135deg,#b8964e,#d8bc84);color:#fff;text-align:center;padding:9px 38px 9px 14px;font-size:.82rem;font-weight:600;letter-spacing:.02em}
+.zann button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#fff;font-size:1.3rem;line-height:1;padding:6px 10px;cursor:pointer}
 `;document.head.appendChild(st)}
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -286,11 +289,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
  try{C=await J('Data/config.json');C={freeDelivery:{prepaid:699,cod:699},deliveryCharge:59,codCharge:0,payApi:'',deliveryEstimate:'5–7 business days',whatsapp:'',upiId:'',upiQr:'',email:'',instagram:'#',youtube:'#',...C};C.freeDelivery={prepaid:399,cod:599,...C.freeDelivery};
   const[CS,CPR,CCP]=await CG;window.__catalog={settings:!!CS,products:!!(CPR&&CPR.products&&CPR.products.length),coupons:!!CCP};
   if(CS){if(['cod','prepaid','both'].includes(CS.payMode))C.payMode=CS.payMode;for(const k of['deliveryCharge','codCharge','deliveryEstimate','whatsapp','email','instagram','youtube'])if(CS[k]!==undefined&&CS[k]!==null&&CS[k]!=='')C[k]=CS[k];if(CS.freeDelivery&&typeof CS.freeDelivery==='object')C.freeDelivery={...C.freeDelivery,...CS.freeDelivery}}
+  if(!/instagram\.com\/zayumi_jewels/i.test(C.instagram||''))C.instagram='https://www.instagram.com/zayumi_jewels/';
   if(CS){C.maintenance=CS.maintenance===true;C.maintMsg=CS.maintMsg||'';C.launchTimer=CS.launchTimer===true;C.launchDate=CS.launchDate||'2027-01-12T00:00'}
   {const pv=/[?&]preview=1/.test(location.search);if(pv)try{sessionStorage.setItem('zj_preview','1')}catch{}let pw=false;try{pw=!!sessionStorage.getItem('zj_preview')}catch{}
    const T=C.launchTimer&&C.launchDate?new Date(C.launchDate+(/[zZ]|[+-]\d\d:?\d\d$/.test(C.launchDate)?'':'+05:30')).getTime():0;const soon=isFinite(T)&&T>Date.now();
    if(!pw&&(C.maintenance||soon)){const w=String(C.whatsapp||'').replace(/\D/g,''),ig=C.instagram&&C.instagram!=='#'?C.instagram:'';
-    const acts=`<div class="zg-a">${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener">WhatsApp us</a>`:''}${ig?`<a class="o" href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>`:''}</div>`;
+    const acts=`<div class="zg-a">${w?`<a href="https://wa.me/${w}?text=${encodeURIComponent(C.maintenance?'Hi Zayumi Jewels, I have a question about your shop.':'Hi Zayumi Jewels, please tell me when your shop launches.')}" target="_blank" rel="noopener">WhatsApp us</a>`:''}${ig?`<a class="o" href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>`:''}</div>`;
     const g=document.createElement('div');g.className='zg';
     if(C.maintenance){g.innerHTML=`<div class="zg-in"><img src="Assets/Icons/icon-192.png" alt="Zayumi Jewels"><span class="zg-k">Zayumi Jewels</span><h1>We’ll be back soon</h1><p>${esc(C.maintMsg||'Our shop is under maintenance. Please visit again in a little while.')}</p>${acts}</div>`}
     else{g.innerHTML=`<div class="zg-in"><img src="Assets/Icons/icon-192.png" alt="Zayumi Jewels"><span class="zg-k">Zayumi Jewels</span><h1>Grand Launch</h1><p>Our shop opens on ${esc(new Date(T).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}))}. Stay tuned for something beautiful.</p><div class="zg-t"><div><b id="zgD">00</b><small>Days</small></div><div><b id="zgH">00</b><small>Hours</small></div><div><b id="zgM">00</b><small>Min</small></div><div><b id="zgS">00</b><small>Sec</small></div></div>${acts}</div>`;
@@ -298,6 +302,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
      setTimeout(()=>{tk();setInterval(tk,1000)},0)}
     document.body.innerHTML='';document.body.appendChild(g);document.title=C.maintenance?'Under maintenance — Zayumi Jewels':'Grand Launch — Zayumi Jewels';
     if(!window.__zgsw&&'serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});return}}
+  {const at=CS&&String(CS.announcement||'').trim();let hid=false;try{hid=sessionStorage.getItem('zj_ann')===at}catch{}if(at&&!hid){const a=document.createElement('div');a.className='zann';a.setAttribute('role','status');a.innerHTML=`<span>${esc(at)}</span><button type="button" aria-label="Close">×</button>`;a.querySelector('button').onclick=()=>{a.remove();try{sessionStorage.setItem('zj_ann',at)}catch{}};document.body.prepend(a)}}
   if(C.payMode==='cod')pay='COD';else if(C.payMode==='prepaid')pay='UPI';
   let d=CPR&&Array.isArray(CPR.products)&&CPR.products.length?CPR:await J('Data/products.json');if(!d||!Array.isArray(d.products))throw new Error('Data/products.json — the "products" list is missing.');
   const num=x=>{const n=parseFloat(String(x??'').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
