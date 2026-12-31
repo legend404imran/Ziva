@@ -48,7 +48,7 @@ const cpApply=async()=>{const i=$('#cpi'),v=(i?i.value:'').trim();if(!v){cpErr='
  const r=cpEval(v,lines());if(r.err&&!r.soft){cpn='';sv('zayumi_coupon','');cpErr=r.err+(!CU&&!fcp(v)?'. If this coupon was sent to you, please log in first.':'');cpDraw();return}
  cpn=String(fcp(v).code).toUpperCase();sv('zayumi_coupon',cpn);cpDraw();if(!r.err)toast('Coupon applied')};
 const cpRm=()=>{cpn='';cpErr='';sv('zayumi_coupon','');cpDraw();toast('Coupon removed')};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+let zinst=()=>{};const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
 const sync=()=>{sv('zayumi_cart',cart);sv('zayumi_wish',wish);const n=cart.reduce((s,l)=>s+l.q,0);$$('.cc').forEach(e=>{e.textContent=n;e.hidden=!n});$$('.wc').forEach(e=>{e.textContent=wish.length;e.hidden=!wish.length})};
 const dr=o=>{$('#drawer').classList.toggle('on',o);$('#ov').classList.toggle('on',o)};
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1}):null;
@@ -203,7 +203,7 @@ const registerV=async()=>{document.title='Create account — Zayumi Jewels';cons
  m.renderRegister(accBox(),{onSuccess:u=>{CU=u;accNav();setTimeout(()=>{if(R().p[0]==='register')location.hash='#/account'},1200)},onGoToLogin:()=>location.hash='#/login'})};
 const forgotV=async()=>{document.title='Reset password — Zayumi Jewels';const m=await import('./account-ui.js');
  m.renderForgotPassword(accBox(),{onGoToLogin:()=>location.hash='#/login'})};
-const accHomeOpts=()=>({onLoggedOut:()=>{CU=null;accNav();location.hash='#/'},onContinue:()=>location.hash='#/shop',onEditProfile:()=>location.hash='#/profile',onManageAddresses:()=>location.hash='#/addresses',onManageOrders:()=>location.hash='#/account/orders',onManageOffers:()=>location.hash='#/account/offers',onManagePayments:()=>location.hash='#/account/payments'});
+const accHomeOpts=()=>({onLoggedOut:()=>{CU=null;accNav();location.hash='#/'},onContinue:()=>location.hash='#/shop',onEditProfile:()=>location.hash='#/profile',onManageAddresses:()=>location.hash='#/addresses',onManageOrders:()=>location.hash='#/account/orders',onManageOffers:()=>location.hash='#/account/offers',onManagePayments:()=>location.hash='#/account/payments',onInstall:()=>zinst()});
 const accountV=async(r)=>{document.title='My Account — Zayumi Jewels';const m=await import('./account-ui.js'),user=await m.getCurrentCustomer();const box=accBox();
  if(user&&r&&r.p[1]==='offers'){const o=await import('./offers-ui.js');o.renderMyOffers(box,C.payApi,{onBack:()=>location.hash='#/account'});return}
  if(user&&r&&r.p[1]==='payments'){m.renderMyPayments(box,C.payApi,{onOpenOrder:id=>location.hash='#/account/orders/'+encodeURIComponent(id),onBack:()=>location.hash='#/account'});return}
@@ -244,6 +244,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
  try{C=await J('Data/config.json');C={freeDelivery:{prepaid:699,cod:699},deliveryCharge:59,codCharge:0,payApi:'',deliveryEstimate:'5–7 business days',whatsapp:'',upiId:'',upiQr:'',email:'',instagram:'#',youtube:'#',...C};C.freeDelivery={prepaid:399,cod:599,...C.freeDelivery};
   const[CS,CPR,CCP]=await CG;window.__catalog={settings:!!CS,products:!!(CPR&&CPR.products&&CPR.products.length),coupons:!!CCP};
   if(CS){if(['cod','prepaid','both'].includes(CS.payMode))C.payMode=CS.payMode;for(const k of['deliveryCharge','codCharge','deliveryEstimate','whatsapp','email','instagram','youtube'])if(CS[k]!==undefined&&CS[k]!==null&&CS[k]!=='')C[k]=CS[k];if(CS.freeDelivery&&typeof CS.freeDelivery==='object')C.freeDelivery={...C.freeDelivery,...CS.freeDelivery}}
+  if(CS){C.maintenance=CS.maintenance===true;C.maintMsg=CS.maintMsg||'';C.launchTimer=CS.launchTimer===true;C.launchDate=CS.launchDate||'2027-01-12T00:00'}
   if(C.payMode==='cod')pay='COD';else if(C.payMode==='prepaid')pay='UPI';
   let d=CPR&&Array.isArray(CPR.products)&&CPR.products.length?CPR:await J('Data/products.json');if(!d||!Array.isArray(d.products))throw new Error('Data/products.json — the "products" list is missing.');
   const num=x=>{const n=parseFloat(String(x??'').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
@@ -260,8 +261,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
 const hh=()=>{hp.style.display=/^#\/(checkout|pay)/.test(location.hash)?'none':''};hh();addEventListener('hashchange',hh);
 hp.onclick=async()=>{try{const m=await import('./assistant.js');hp.remove();removeEventListener('hashchange',hh);m.mountHelpButton({C,products:P,faqs:{categories:FC,faqs:FQ},pages:PG,getUser:()=>CU,payApi:C.payApi,getToken:async()=>CU?await CU.getIdToken():null,money,go:h=>{location.hash=h},getContext:()=>{const x=location.hash.match(/^#\/p\/([^/?]+)/);return{page:location.hash,productId:x?decodeURIComponent(x[1]):null,orderId:null}}})}catch(e){toast&&toast('Help is unavailable right now. Please try again.')}}}
  import('./account-ui.js').then(m=>m.bootAccountSession(u=>{CU=u;accNav();if(u)loadPC();else PCP=[];import('./notify.js').then(n=>n.setUser(u)).catch(()=>{});import('./orders-api.js').then(m=>{m.clearOrderCache();if(u&&C&&C.payApi)m.prefetchMyOrders(C.payApi)}).catch(()=>{})})).catch(()=>{});
- let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
- $('#inst').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('#inst').hidden=true};
+ let ip;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
+ addEventListener('appinstalled',()=>{ip=null;$('#inst').hidden=true;toast('App installed')});
+ zinst=async()=>{if(standalone){toast('App is already installed');return}if(ip){ip.prompt();await ip.userChoice;ip=null;$('#inst').hidden=true;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);alert(ios?'To install: tap the Share button, then "Add to Home Screen".':'To install: tap the Chrome menu (⋮) at the top right, then "Install app" or "Add to Home screen".')};
+ $('#inst').onclick=()=>zinst();
+ if(C.maintenance&&!/[?&]preview=1/.test(location.search)&&!sessionStorage.getItem('zj_preview')){const w=String(C.whatsapp||'').replace(/\D/g,'');const m=document.createElement('div');m.className='zj-maint';m.innerHTML=`<div><img src="Assets/Icons/icon-192.png" alt="Zayumi Jewels"><h1>We’ll be back soon</h1><p>${esc(C.maintMsg||'Zayumi Jewels is under maintenance. Please visit again in a little while.')}</p>${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener">Need help? WhatsApp us</a>`:''}</div>`;document.body.appendChild(m)}
+ else if(/[?&]preview=1/.test(location.search))try{sessionStorage.setItem('zj_preview','1')}catch{}
+ if(C.launchTimer&&C.launchDate){const T=new Date(C.launchDate+(/[zZ]|[+-]\d\d:?\d\d$/.test(C.launchDate)?'':'+05:30')).getTime();if(isFinite(T)&&T>Date.now()){const b=document.createElement('div');b.className='zj-launch';document.body.prepend(b);const tk=()=>{let d=T-Date.now();if(d<=0){b.remove();clearInterval(iv);return}const D=Math.floor(d/864e5),H=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4),S=Math.floor(d%6e4/1e3);b.innerHTML=`Grand launch in <b>${D}d ${String(H).padStart(2,'0')}h ${String(M).padStart(2,'0')}m ${String(S).padStart(2,'0')}s</b>`};const iv=setInterval(tk,1000);tk()}}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 })();
 })();

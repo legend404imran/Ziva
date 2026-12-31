@@ -286,7 +286,7 @@ export function renderForgotPassword(container, { onGoToLogin } = {}) {
 // =======================================================================
 // ACCOUNT HOME (logged-in view: verification banner + logout)
 // =======================================================================
-export function renderAccountHome(container, user, { onLoggedOut, onContinue, onEditProfile, onManageAddresses, onManageOrders, onManageOffers, onManagePayments } = {}) {
+export function renderAccountHome(container, user, { onLoggedOut, onContinue, onEditProfile, onManageAddresses, onManageOrders, onManageOffers, onManagePayments, onInstall } = {}) {
   const verified = !!user.emailVerified;
   const initial = esc(((user.displayName || user.email || '?').trim().charAt(0) || '?').toUpperCase());
   container.innerHTML = `
@@ -303,12 +303,13 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue, on
           <button type="button" class="zj-acc-link-btn" data-resend>Resend verification email</button>
         </div>`}
       <div class="zj-acc-status" hidden data-resend-status></div>
-      <div class="zj-acc-quicklinks">
-        <a href="#" data-go="orders">My Orders</a>
-        <a href="#" data-go="payments">My Payments</a>
-        <a href="#" data-go="offers">My Offers</a>
-        <a href="#" data-go="profile">Edit Profile</a>
-        <a href="#" data-go="addresses">Saved Addresses</a>
+      <div class="zj-acc-menu">
+        <a href="#" data-go="orders"><b>My Orders</b><small>Track your orders</small><span aria-hidden="true">›</span></a>
+        <a href="#" data-go="payments"><b>My Payments</b><small>Success, failed and pending</small><span aria-hidden="true">›</span></a>
+        <a href="#" data-go="offers"><b>My Offers</b><small>Your bargain offers and coupons</small><span aria-hidden="true">›</span></a>
+        <a href="#" data-go="addresses"><b>Saved Addresses</b><small>Delivery addresses</small><span aria-hidden="true">›</span></a>
+        <a href="#" data-go="profile"><b>Edit Profile</b><small>Name and phone</small><span aria-hidden="true">›</span></a>
+        <a href="#" data-go="install"><b>Install App</b><small>Add Zayumi to your home screen</small><span aria-hidden="true">›</span></a>
       </div>
       <button type="button" class="zj-acc-btn" data-continue>Continue Shopping</button>
       <button type="button" class="zj-acc-btn zj-acc-btn--outline" data-logout>Log out</button>
@@ -317,6 +318,7 @@ export function renderAccountHome(container, user, { onLoggedOut, onContinue, on
   container.querySelector('[data-go="orders"]').addEventListener('click', e => { e.preventDefault(); onManageOrders && onManageOrders(); });
   container.querySelector('[data-go="payments"]').addEventListener('click', e => { e.preventDefault(); onManagePayments && onManagePayments(); });
   container.querySelector('[data-go="offers"]').addEventListener('click', e => { e.preventDefault(); onManageOffers && onManageOffers(); });
+  container.querySelector('[data-go="install"]').addEventListener('click', e => { e.preventDefault(); onInstall && onInstall(); });
   container.querySelector('[data-go="profile"]').addEventListener('click', e => { e.preventDefault(); onEditProfile && onEditProfile(); });
   container.querySelector('[data-go="addresses"]').addEventListener('click', e => { e.preventDefault(); onManageAddresses && onManageAddresses(); });
 
