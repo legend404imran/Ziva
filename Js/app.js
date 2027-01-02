@@ -40,6 +40,17 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__zip=e});
 .zg-a{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .zg-a a{display:inline-block;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;font-size:.9rem;color:#fff;background:linear-gradient(135deg,#b8964e,#d8bc84)}
 .zg-a a.o{background:none;border:1px solid #6b5a33;color:#e9d29a}
+.zlv{position:fixed;inset:0;z-index:998;overflow:hidden;background:radial-gradient(circle at 50% 25%,#4a3a1f,#0c0a09 72%);color:#f3e7c6;display:grid;place-items:center;text-align:center;padding:24px;animation:zlvin .6s ease}
+@keyframes zlvin{from{opacity:0}to{opacity:1}}
+.zlv-in{display:grid;gap:16px;justify-items:center;position:relative;z-index:2;max-width:420px}
+.zlv-in img{width:150px;border-radius:14px;box-shadow:0 0 60px rgba(216,188,132,.55)}
+.zlv-in h1{margin:0;font-size:2.5rem;color:#f0dca4;line-height:1.1;font-weight:600}
+.zlv-in p{margin:0;color:#cdbf9c;line-height:1.55;font-size:.95rem}
+.zlv-bd{border:1px solid #b8964e;color:#f0dca4;border-radius:99px;padding:6px 16px;font-size:.72rem;letter-spacing:.2em}
+.zlv-b{width:260px;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;font-size:1rem;color:#fff;background:linear-gradient(135deg,#b8964e,#e3c98e);box-shadow:0 8px 24px rgba(184,150,78,.4);cursor:pointer}
+.zlv-in a{color:#e9d29a;font-size:.85rem}
+.zlv i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;animation:zlvf linear infinite}
+@keyframes zlvf{to{transform:translateY(110vh) rotate(720deg)}}
 #inst{display:none!important}
 .zann{position:relative;background:linear-gradient(135deg,#b8964e,#d8bc84);color:#fff;text-align:center;padding:9px 38px 9px 14px;font-size:.82rem;font-weight:600;letter-spacing:.02em}
 .zann button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#fff;font-size:1.3rem;line-height:1;padding:6px 10px;cursor:pointer}
@@ -303,6 +314,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){dr(false);closeLaye
     document.body.innerHTML='';document.body.appendChild(g);document.title=C.maintenance?'Under maintenance — Zayumi Jewels':'Grand Launch — Zayumi Jewels';
     if(!window.__zgsw&&'serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});return}}
   {const at=CS&&String(CS.announcement||'').trim();let hid=false;try{hid=sessionStorage.getItem('zj_ann')===at}catch{}if(at&&!hid){const a=document.createElement('div');a.className='zann';a.setAttribute('role','status');a.innerHTML=`<span>${esc(at)}</span><button type="button" aria-label="Close">×</button>`;a.querySelector('button').onclick=()=>{a.remove();try{sessionStorage.setItem('zj_ann',at)}catch{}};document.body.prepend(a)}}
+  {const T=C.launchTimer&&C.launchDate?new Date(C.launchDate+(/[zZ]|[+-]\d\d:?\d\d$/.test(C.launchDate)?'':'+05:30')).getTime():0;let seen=false;try{seen=localStorage.getItem('zj_live')===C.launchDate}catch{}
+   if(isFinite(T)&&T>0&&T<=Date.now()&&Date.now()-T<30*864e5&&(!seen||/[?&]live=1/.test(location.search))){const ig=C.instagram&&C.instagram!=='#'?C.instagram:'';const L=document.createElement('div');L.className='zlv';
+    L.innerHTML=`<div class="zlv-in"><img src="Assets/Icons/icon-192.png" alt="Zayumi Jewels"><span class="zlv-bd">GRAND LAUNCH · ${esc(new Date(T).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}).toUpperCase())}</span><h1>We’re Live!</h1><p>Zayumi Jewels is now open.<br>Luxury look jewellery, bargain on your own price.</p><button type="button" class="zlv-b">Start Shopping</button>${ig?`<a href="${esc(ig)}" target="_blank" rel="noopener">Follow us on Instagram</a>`:''}</div>`;
+    const cl=['#e3c98e','#b8964e','#fff3cf','#d98a9b','#f0dca4'];for(let n=0;n<40;n++){const e=document.createElement('i');e.style.cssText=`left:${(n*37)%100}%;background:${cl[n%5]};animation-duration:${3+(n%5)*.8}s;animation-delay:-${(n%7)*.7}s;opacity:${.5+(n%4)*.12}`;L.appendChild(e)}
+    L.querySelector('button').onclick=()=>{try{localStorage.setItem('zj_live',C.launchDate)}catch{}L.remove()};document.body.appendChild(L)}}
   if(C.payMode==='cod')pay='COD';else if(C.payMode==='prepaid')pay='UPI';
   let d=CPR&&Array.isArray(CPR.products)&&CPR.products.length?CPR:await J('Data/products.json');if(!d||!Array.isArray(d.products))throw new Error('Data/products.json — the "products" list is missing.');
   const num=x=>{const n=parseFloat(String(x??'').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
