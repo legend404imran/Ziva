@@ -52,6 +52,8 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__zip=e});
 .zlv i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;animation:zlvf linear infinite}
 @keyframes zlvf{to{transform:translateY(110vh) rotate(720deg)}}
 #inst{display:none!important}
+.hsb{display:none}
+@media(max-width:759px){.hd .srch{display:none}.hsb{display:flex;align-items:center;justify-content:space-between;flex:1;min-width:0;height:38px;margin:0 2px;padding:0 6px 0 14px;border:1.5px solid #c9b27a;border-radius:99px;background:#fff;color:#9a8f78;font:inherit;font-size:.85rem;cursor:pointer;text-align:left}.hsb span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.hsb svg{flex:none;width:20px;height:20px;color:#241f17;padding:0 0 0 6px;box-sizing:content-box}}
 .zann{position:relative;background:linear-gradient(135deg,#b8964e,#d8bc84);color:#fff;text-align:center;padding:9px 38px 9px 14px;font-size:.82rem;font-weight:600;letter-spacing:.02em}
 .zann button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#fff;font-size:1.3rem;line-height:1;padding:6px 10px;cursor:pointer}
 `;document.head.appendChild(st)}
@@ -223,7 +225,7 @@ function openSearch(){if(document.getElementById('sov')){closeSearch();return}
  inp.addEventListener('input',run);inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&inp.value.trim()){location.hash='#/shop?s='+encodeURIComponent(inp.value.trim());closeSearch()}if(e.key==='Escape')closeSearch()});
  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('#sx')||e.target.closest('a'))closeSearch()});run();setTimeout(()=>inp.focus(),30)}
 const hdrBtns=()=>{const a=document.querySelector('.acc-ico');if(!a||document.querySelector('.srch'))return;let hr=a.parentNode;if(!hr.classList.contains('hr')){const w=document.createElement('div');w.className='hr';hr.insertBefore(w,a);w.appendChild(a);hr=w}
- const b=document.createElement('button');b.type='button';b.className='srch';b.setAttribute('aria-label','Search');b.innerHTML=SRCH_SVG;b.onclick=openSearch;hr.insertBefore(b,hr.firstChild)};
+ const b=document.createElement('button');b.type='button';b.className='srch';b.setAttribute('aria-label','Search');b.innerHTML=SRCH_SVG;b.onclick=openSearch;hr.insertBefore(b,hr.firstChild);if(!document.querySelector('.hsb')){const q=document.createElement('button');q.type='button';q.className='hsb';q.setAttribute('aria-label','Search');q.innerHTML='<span>Search jewellery…</span>'+SRCH_SVG;q.onclick=openSearch;const hd=hr.closest('.hd');if(hd)hd.insertBefore(q,hr)}};
 hdrBtns();addEventListener('hashchange',closeSearch);
 const chkp=async()=>{$('#app').innerHTML='<div class="wrap narrow"><h1 class="ttl">Photo check</h1><p class="mu" id="ck">Checking…</p></div>';
  const paths=[...new Set(P.flatMap(p=>[...(p.images||[]),...(p.variants||[]).flatMap(v=>v.images||[])]))];
